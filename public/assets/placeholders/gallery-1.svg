@@ -1,0 +1,71 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="900" height="1200" viewBox="0 0 900 1200" role="img" aria-labelledby="title desc">
+  <title id="title">Contoh foto galeri pertama</title>
+  <desc id="desc">Bingkai contoh galeri prewedding. Unggah foto asli melalui CMS admin.</desc>
+  <defs>
+    <linearGradient id="paper" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#FCF8EF"/>
+      <stop offset="0.58" stop-color="#F3E9D6"/>
+      <stop offset="1" stop-color="#E4D3B2"/>
+    </linearGradient>
+    <radialGradient id="halo" cx="0.5" cy="0.4" r="0.62">
+      <stop offset="0" stop-color="#FFFBF2" stop-opacity="0.95"/>
+      <stop offset="0.55" stop-color="#FBF2E0" stop-opacity="0.35"/>
+      <stop offset="1" stop-color="#FBF2E0" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="vignette" cx="0.5" cy="0.5" r="0.72">
+      <stop offset="0.55" stop-color="#9E8149" stop-opacity="0"/>
+      <stop offset="1" stop-color="#8C7040" stop-opacity="0.22"/>
+    </radialGradient>
+    <filter id="grain" x="0" y="0" width="100%" height="100%">
+      <feTurbulence type="fractalNoise" baseFrequency="0.82" numOctaves="2" stitchTiles="stitch"/>
+      <feColorMatrix type="saturate" values="0"/>
+      <feComponentTransfer><feFuncA type="linear" slope="0.5"/></feComponentTransfer>
+    </filter>
+  </defs>
+
+  <rect width="900" height="1200" fill="url(#paper)"/>
+  <rect width="900" height="1200" fill="url(#halo)"/>
+  <rect width="900" height="1200" fill="url(#vignette)"/>
+
+  <g fill="none" stroke="#C5A059">
+    <rect x="30" y="30" width="840" height="1140" stroke-width="2" opacity="0.8"/>
+    <rect x="42" y="42" width="816" height="1116" stroke-width="1" opacity="0.45"/>
+  </g>
+
+  <g fill="none" stroke="#B08A45" stroke-linecap="round" stroke-linejoin="round" opacity="0.34">
+    <path d="M62 250c58-14 96-48 116-104 12-34 16-70 12-106" stroke-width="2"/>
+    <path d="M104 214c26-8 44-24 54-48M126 180c22-2 38-12 46-30M142 148c18 4 32 0 42-12" stroke-width="1.4"/>
+    <path d="M838 950c-58 14-96 48-116 104-12 34-16 70-12 106" stroke-width="2"/>
+    <path d="M796 986c-26 8-44 24-54 48M774 1020c-22 2-38 12-46 30M758 1052c-18-4-32 0-42 12" stroke-width="1.4"/>
+  </g>
+  <g fill="#B08A45" opacity="0.32">
+    <path d="M170 132c-10-18-4-34 12-44 8 16 2 33-12 44Z"/>
+    <path d="M200 102c-4-18 4-32 20-38 4 16-4 31-20 38Z"/>
+    <path d="M730 1068c10 18 4 34-12 44-8-16-2-33 12-44Z"/>
+    <path d="M700 1098c4 18-4 32-20 38-4-16 4-31 20-38Z"/>
+  </g>
+
+  <g transform="translate(450 560)">
+    <circle r="182" fill="#FDF9F0" fill-opacity="0.55" stroke="#C5A059" stroke-width="1.6"/>
+    <circle r="166" fill="none" stroke="#C5A059" stroke-width="0.8" stroke-dasharray="2 8" opacity="0.8"/>
+    <g fill="#C5A059" opacity="0.9">
+      <ellipse cx="0" cy="-146" rx="3" ry="7"/>
+      <ellipse cx="0" cy="146" rx="3" ry="7"/>
+      <ellipse cx="-146" cy="0" rx="7" ry="3"/>
+      <ellipse cx="146" cy="0" rx="7" ry="3"/>
+    </g>
+    <text x="0" y="34" text-anchor="middle" font-family="Georgia, 'Times New Roman', serif" font-style="italic" font-size="180" fill="#B08A45">01</text>
+  </g>
+
+  <text x="450" y="380" text-anchor="middle" font-family="Georgia, 'Times New Roman', serif" font-size="22" letter-spacing="11" fill="#8A6A2B">GALERI</text>
+  <g stroke="#C5A059" fill="none" opacity="0.55">
+    <line x1="356" y1="406" x2="402" y2="406"/>
+    <line x1="498" y1="406" x2="544" y2="406"/>
+    <circle cx="450" cy="406" r="2" fill="#C5A059" stroke="none"/>
+  </g>
+
+  <text x="450" y="800" text-anchor="middle" font-family="Georgia, 'Times New Roman', serif" font-size="19" letter-spacing="6" fill="#8A6A2B">FOTO CONTOH</text>
+  <text x="450" y="834" text-anchor="middle" font-family="Georgia, 'Times New Roman', serif" font-size="15" letter-spacing="2" fill="#A18A62">Ganti melalui CMS admin</text>
+
+  <rect width="900" height="1200" filter="url(#grain)" opacity="0.05"/>
+</svg>

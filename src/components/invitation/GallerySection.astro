@@ -1,0 +1,1465 @@
+---
+import { optimizedImageUrl } from '../../lib/imagekit';
+import type { GalleryPhoto } from '../../db/schema';
+
+type Props = {
+  photos: GalleryPhoto[];
+  bankName: string;
+  bankAccount: string;
+  bankHolder: string;
+  qrisUrl: string | null;
+};
+
+const { photos, bankName, bankAccount, bankHolder, qrisUrl } = Astro.props;
+const qrisSrc = qrisUrl ? optimizedImageUrl(qrisUrl, 'w-800,f-auto,q-90') : '';
+
+type GalleryEntry = { photo: GalleryPhoto; index: number };
+
+const fallbackRatio = (photo: GalleryPhoto): number => {
+  if (photo.category === 'landscape') return 1.5;
+  if (photo.category === 'cover') return 1.6;
+  return 0.75;
+};
+
+const COLUMN_WEIGHTS = { left: 1.6, right: 1 } as const;
+
+/**
+ * Places the most portrait photo in the wide feature column, then fills
+ * whichever column is shorter in original order. This is the server-rendered
+ * starting point; the client repeats the same packing with real dimensions.
+ */
+function packColumns(entries: GalleryEntry[]) {
+  if (entries.length < 3) return { left: entries, right: [] as GalleryEntry[] };
+
+  const estimate = (entry: GalleryEntry, weight: number) =>
+    weight / fallbackRatio(entry.photo) + 0.34;
+
+  const feature = entries.reduce((best, entry) =>
+    estimate(entry, COLUMN_WEIGHTS.left) > estimate(best, COLUMN_WEIGHTS.left) ? entry : best,
+  );
+
+  const left: GalleryEntry[] = [feature];
+  const right: GalleryEntry[] = [];
+  let leftHeight = estimate(feature, COLUMN_WEIGHTS.left);
+  let rightHeight = 0;
+
+  for (const entry of entries) {
+    if (entry === feature) continue;
+
+    if (leftHeight <= rightHeight) {
+      left.push(entry);
+      leftHeight += estimate(entry, COLUMN_WEIGHTS.left);
+    } else {
+      right.push(entry);
+      rightHeight += estimate(entry, COLUMN_WEIGHTS.right);
+    }
+  }
+
+  return { left, right };
+}
+
+const entries: GalleryEntry[] = photos.map((photo, index) => ({ photo, index }));
+const { left: leftEntries, right: rightEntries } = packColumns(entries);
+const layoutMode = photos.length === 1 ? 'single' : photos.length === 2 ? 'stack' : 'columns';
+---
+
+<section id="gallery" class="gallery invite-section" aria-labelledby="gallery-title">
+  <div class="gallery__backdrop" aria-hidden="true" data-parallax="0.16">
+    <div class="gallery__batik"></div>
+    <img
+      class="gallery__bloom"
+      src="/assets/ornaments/hydrangea-cluster-blue.webp"
+      alt=""
+      width="300"
+      height="300"
+      loading="lazy"
+      decoding="async"
+    />
+  </div>
+
+  <header class="gallery__header">
+    <div class="gallery__title-row">
+      <svg class="gallery__wing" viewBox="0 0 96 30" fill="none" aria-hidden="true" data-reveal>
+        <path d="M92 15H52" stroke="#C5A059" stroke-width="1" opacity="0.72"></path>
+        <path d="M52 15c10-7 21-9 31-6" stroke="#C5A059" stroke-width="0.9" opacity="0.62"></path>
+        <path d="M52 15c8 6 17 8 26 6" stroke="#C5A059" stroke-width="0.9" opacity="0.62"></path>
+        <path d="M64 9c3-4 8-5 12-3-3 4-8 5-12 3Z" fill="#C5A059" opacity="0.85"></path>
+        <path d="M67 21c3 3 7 4 11 2-3-4-7-5-11-2Z" fill="#C5A059" opacity="0.75"></path>
+        <path d="M84 11c2-2 5-2 7-1-1 2-4 3-7 1Z" fill="#E2C585"></path>
+        <circle cx="49" cy="15" r="2.2" fill="#C5A059"></circle>
+      </svg>
+
+      <h2 id="gallery-title" class="gallery__title" data-reveal="mask">Galeri Bahagia</h2>
+
+      <svg class="gallery__wing gallery__wing--flip" viewBox="0 0 96 30" fill="none" aria-hidden="true" data-reveal>
+        <path d="M92 15H52" stroke="#C5A059" stroke-width="1" opacity="0.72"></path>
+        <path d="M52 15c10-7 21-9 31-6" stroke="#C5A059" stroke-width="0.9" opacity="0.62"></path>
+        <path d="M52 15c8 6 17 8 26 6" stroke="#C5A059" stroke-width="0.9" opacity="0.62"></path>
+        <path d="M64 9c3-4 8-5 12-3-3 4-8 5-12 3Z" fill="#C5A059" opacity="0.85"></path>
+        <path d="M67 21c3 3 7 4 11 2-3-4-7-5-11-2Z" fill="#C5A059" opacity="0.75"></path>
+        <path d="M84 11c2-2 5-2 7-1-1 2-4 3-7 1Z" fill="#E2C585"></path>
+        <circle cx="49" cy="15" r="2.2" fill="#C5A059"></circle>
+      </svg>
+    </div>
+
+    <svg class="gallery__divider" viewBox="0 0 300 44" fill="none" aria-hidden="true" data-reveal>
+      <path d="M8 22h104M188 22h104" stroke="#C5A059" stroke-width="1" opacity="0.68"></path>
+      <path d="M116 22c6-5 12-5 18 0M166 22c6-5 12-5 18 0" stroke="#C5A059" stroke-width="0.9" opacity="0.66"></path>
+      <path d="M150 6c7 8 11 15 11 23h-22c0-8 4-15 11-23Z" fill="#C5A059"></path>
+      <path d="M150 12c4 5 6 9 6 14h-12c0-5 2-9 6-14Z" fill="#F7EFE0" opacity="0.86"></path>
+      <path d="M150 32v6" stroke="#C5A059" stroke-width="1" opacity="0.75"></path>
+      <circle cx="150" cy="41" r="1.9" fill="#C5A059"></circle>
+      <circle cx="110" cy="22" r="1.7" fill="#C5A059"></circle>
+      <circle cx="190" cy="22" r="1.7" fill="#C5A059"></circle>
+    </svg>
+
+    <p class="gallery__hint" data-reveal>Galeri bergulir sendiri, ketuk foto untuk melihat lebih dekat</p>
+  </header>
+
+  <img
+    class="gallery__petal gallery__petal--one"
+    src="/assets/ornaments/hydrangea-petal-single.webp"
+    alt=""
+    width="38"
+    height="38"
+    loading="lazy"
+    aria-hidden="true"
+    data-ambient-petal
+  />
+  <img
+    class="gallery__petal gallery__petal--two"
+    src="/assets/ornaments/hydrangea-petal-single.webp"
+    alt=""
+    width="28"
+    height="28"
+    loading="lazy"
+    aria-hidden="true"
+    data-ambient-petal
+  />
+
+  {photos.length === 0 ? (
+    <div class="gallery__empty" data-reveal>
+      <p class="script">Belum ada foto</p>
+      <p>Galeri prewedding akan segera kami bagikan.</p>
+    </div>
+  ) : (
+    <div class="gallery__viewport" data-gallery-viewport data-layout={layoutMode}>
+      <div class="gallery__grid" data-gallery-grid data-layout={layoutMode}>
+        {[
+          { key: 'left', entries: leftEntries },
+          { key: 'right', entries: rightEntries },
+        ].map((column) => (
+          <div class="gallery__col" data-gallery-col={column.key}>
+          {column.entries.map(({ photo, index }) => (
+            <figure
+              class="gallery-tile"
+              data-gallery-tile
+              data-index={index}
+              style={`--media-ratio: ${fallbackRatio(photo).toFixed(2)};`}
+            >
+              <button
+                class="gallery-tile__frame"
+                type="button"
+                data-gallery-open
+                data-index={index}
+                data-src={optimizedImageUrl(photo.photoUrl, 'w-1600,f-auto,q-90')}
+                data-caption={photo.caption}
+                aria-haspopup="dialog"
+                aria-controls="gallery-lightbox"
+                aria-label={`Perbesar foto ${index + 1}: ${photo.caption || 'Foto prewedding'}`}
+              >
+                <span class="gallery-tile__media">
+                  <img
+                    src={optimizedImageUrl(photo.photoUrl, 'w-1000,f-auto,q-80')}
+                    alt={photo.caption || 'Foto prewedding'}
+                    width={photo.category === 'landscape' ? 1200 : 900}
+                    height={photo.category === 'landscape' ? 800 : 1200}
+                    loading="lazy"
+                    decoding="async"
+                    data-gallery-photo
+                  />
+                  <span class="gallery-tile__badge" aria-hidden="true">
+                    <svg viewBox="0 0 24 24" width="15" height="15" focusable="false">
+                      <circle cx="11" cy="11" r="6.5" fill="none" stroke="currentColor" stroke-width="1.6"></circle>
+                      <path d="M16 16l4.5 4.5M11 8.5v5M8.5 11h5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"></path>
+                    </svg>
+                  </span>
+                </span>
+              </button>
+            </figure>
+          ))}
+          </div>
+        ))}
+      </div>
+    </div>
+  )}
+
+  <div class="envelope" id="gift" data-reveal>
+    <div class="envelope__batik" aria-hidden="true"></div>
+    <div class="envelope__head">
+      <p class="envelope__script script">Wedding Gift</p>
+      <h3 class="envelope__title">Amplop Digital</h3>
+      <p class="envelope__intro">
+        Doa restu Anda merupakan karunia terindah bagi kami. Namun jika Anda ingin memberikan tanda
+        kasih, kanal berikut tersedia untuk memudahkan Anda.
+      </p>
+    </div>
+
+    <div class="envelope__bank">
+      <div class="envelope__bank-head">
+        <span class="envelope__bank-name">{bankName}</span>
+        <span class="envelope__bank-chip" aria-hidden="true"></span>
+      </div>
+      <p class="envelope__account" data-bank-account>{bankAccount}</p>
+      <p class="envelope__holder">a.n. {bankHolder}</p>
+      <button class="btn btn-sm btn-gold envelope__copy-btn" type="button" data-copy={bankAccount}>
+        <svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true" focusable="false">
+          <rect x="8" y="8" width="12" height="12" rx="2" fill="none" stroke="currentColor" stroke-width="1.6"></rect>
+          <path d="M16 8V6a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h2" fill="none" stroke="currentColor" stroke-width="1.6"></path>
+        </svg>
+        Salin Nomor Rekening
+      </button>
+      <p class="envelope__feedback" data-copy-feedback role="status" aria-live="polite"></p>
+    </div>
+
+    {qrisUrl && (
+      <div class="envelope__qris">
+        <button class="envelope__qris-button" type="button" data-qris-open>
+          <img
+            src={qrisSrc}
+            alt="Kode QRIS untuk memberikan hadiah digital"
+            width="180"
+            height="180"
+            loading="lazy"
+            decoding="async"
+          />
+          <span>Perbesar QRIS</span>
+        </button>
+      </div>
+    )}
+  </div>
+
+  <div class="toast-stack" data-toast-stack aria-live="polite" aria-atomic="false"></div>
+
+  <svg class="gallery__curve" viewBox="0 0 460 54" preserveAspectRatio="none" aria-hidden="true">
+    <path d="M0 54H460V38C310 0 150 0 0 38Z" fill="#F1E9DA"></path>
+  </svg>
+</section>
+
+<div
+  class="gallery-modal"
+  id="gallery-lightbox"
+  data-gallery-modal
+  data-open="false"
+  role="dialog"
+  aria-modal="true"
+  aria-labelledby="gallery-lightbox-title"
+  aria-hidden="true"
+>
+  <div class="gallery-modal__panel">
+    <div class="gallery-modal__bar">
+      <span class="gallery-modal__counter" data-gallery-counter>1 / 1</span>
+      <button class="gallery-modal__close" type="button" data-gallery-close aria-label="Tutup pratinjau foto">
+        &times;
+      </button>
+    </div>
+    <h3 id="gallery-lightbox-title" class="sr-only">Pratinjau foto galeri</h3>
+    <div class="gallery-modal__stage">
+      <img class="gallery-modal__image" data-gallery-image src="" alt="" width="900" height="1200" />
+    </div>
+    <div class="gallery-modal__nav" data-gallery-nav>
+      <button type="button" class="gallery-modal__nav-btn" data-gallery-prev aria-label="Foto sebelumnya">
+        Sebelumnya
+      </button>
+      <button type="button" class="gallery-modal__nav-btn" data-gallery-next aria-label="Foto berikutnya">
+        Berikutnya
+      </button>
+    </div>
+  </div>
+</div>
+
+{qrisUrl && (
+  <div
+    class="gallery-modal"
+    id="qris-modal"
+    data-qris-modal
+    data-open="false"
+    role="dialog"
+    aria-modal="true"
+    aria-labelledby="qris-modal-title"
+    aria-hidden="true"
+  >
+    <div class="gallery-modal__panel gallery-modal__panel--qris">
+      <button class="gallery-modal__close" type="button" data-qris-close aria-label="Tutup QRIS">
+        &times;
+      </button>
+      <h3 id="qris-modal-title" class="qris-modal__title">QRIS</h3>
+      <img
+        class="qris-modal__image"
+        src={qrisSrc}
+        alt="Kode QRIS untuk memberikan hadiah digital"
+        width="320"
+        height="320"
+      />
+      <p class="qris-modal__copy">
+        Pindai kode QRIS ini melalui aplikasi pembayaran Anda. Terima kasih atas tanda kasihnya.
+      </p>
+    </div>
+  </div>
+)}
+
+<script>
+  function showToast(message: string): void {
+    const stack = document.querySelector<HTMLElement>('[data-toast-stack]');
+    if (!stack) return;
+
+    const toast = document.createElement('div');
+    toast.className = 'toast';
+    toast.textContent = message;
+    stack.appendChild(toast);
+    window.setTimeout(() => {
+      toast.remove();
+    }, 3_200);
+  }
+
+  async function copyText(value: string): Promise<boolean> {
+    try {
+      if (navigator.clipboard && window.isSecureContext) {
+        await navigator.clipboard.writeText(value);
+        return true;
+      }
+    } catch {
+      // Fall through to legacy selection copy.
+    }
+
+    try {
+      const textarea = document.createElement('textarea');
+      textarea.value = value;
+      textarea.setAttribute('readonly', '');
+      textarea.style.position = 'fixed';
+      textarea.style.opacity = '0';
+      document.body.appendChild(textarea);
+      textarea.select();
+      const executeCopy = (
+        document as Document & { execCommand?: (commandId: string) => boolean }
+      ).execCommand;
+      const success = executeCopy ? executeCopy.call(document, 'copy') : false;
+      textarea.remove();
+      return success;
+    } catch {
+      return false;
+    }
+  }
+
+  function setupCopyButtons(): void {
+    document.querySelectorAll<HTMLButtonElement>('[data-copy]').forEach((button) => {
+      button.addEventListener('click', async () => {
+        const value = button.dataset.copy ?? '';
+        const success = await copyText(value);
+        const feedback = button
+          .closest('.envelope__bank')
+          ?.querySelector<HTMLElement>('[data-copy-feedback]');
+
+        if (feedback) {
+          feedback.textContent = success
+            ? 'Nomor rekening berhasil disalin.'
+            : 'Penyalinan otomatis gagal. Silakan salin manual.';
+        }
+        showToast(success ? 'Nomor rekening disalin.' : 'Gagal menyalin nomor rekening.');
+      });
+    });
+  }
+
+  type ModalKind = 'gallery' | 'qris';
+
+  function setupGalleryMasonry(): void {
+    const grid = document.querySelector<HTMLElement>('[data-gallery-grid]');
+    if (!grid) return;
+
+    const tiles = Array.from(grid.querySelectorAll<HTMLElement>('[data-gallery-tile]')).sort(
+      (a, b) => Number(a.dataset.index ?? 0) - Number(b.dataset.index ?? 0),
+    );
+    if (tiles.length === 0) return;
+
+    const viewport = grid.closest<HTMLElement>('[data-gallery-viewport]');
+    const motionQuery = window.matchMedia('(prefers-reduced-motion: reduce)');
+    const stacked = grid.dataset.layout !== 'columns';
+    let layoutFrame = 0;
+    let animationFrame = 0;
+    let lastFrameTime = 0;
+    let loopEnabled = false;
+    let leftPosition = 0;
+    let rightPosition = 0;
+    let leftCycle = 0;
+    let rightCycle = 0;
+    let leftSpeed = 0;
+    let rightSpeed = 0;
+    let velocity = 0;
+    let dragPointerId: number | null = null;
+    let dragLastY = 0;
+    let dragLastTime = 0;
+    let dragDistance = 0;
+    let suppressClickUntil = 0;
+
+    const ensureColumn = (key: 'left' | 'right'): HTMLElement => {
+      const existing = grid.querySelector<HTMLElement>(`[data-gallery-col="${key}"]`);
+      if (existing) return existing;
+
+      const column = document.createElement('div');
+      column.className = 'gallery__col';
+      column.dataset.galleryCol = key;
+      if (key === 'left') grid.prepend(column);
+      else grid.appendChild(column);
+      return column;
+    };
+
+    const getColumn = (key: 'left' | 'right'): HTMLElement | null =>
+      grid.querySelector<HTMLElement>(`[data-gallery-col="${key}"]`);
+
+    const wrapPosition = (value: number, cycle: number): number => {
+      if (cycle <= 0) return 0;
+      const wrapped = value % cycle;
+      return wrapped > 0 ? wrapped - cycle : wrapped;
+    };
+
+    const applyPositions = () => {
+      const left = getColumn('left');
+      const right = getColumn('right');
+      if (!left || !right) return;
+
+      const canLoop = !stacked && !motionQuery.matches;
+      left.style.transform =
+        canLoop && leftCycle > 0 ? `translate3d(0, ${leftPosition.toFixed(2)}px, 0)` : '';
+      right.style.transform =
+        canLoop && rightCycle > 0 ? `translate3d(0, ${rightPosition.toFixed(2)}px, 0)` : '';
+    };
+
+    const readRatio = (tile: HTMLElement): number => {
+      const value = Number.parseFloat(tile.style.getPropertyValue('--media-ratio'));
+      return Number.isFinite(value) && value > 0 ? value : 0.75;
+    };
+
+    /** Height contributed by the gold frame, padding, and caption. */
+    const readChrome = (tile: HTMLElement): number => {
+      const image = tile.querySelector<HTMLImageElement>('[data-gallery-photo]');
+      if (!image) return 0;
+      return Math.max(
+        0,
+        tile.getBoundingClientRect().height - image.getBoundingClientRect().height,
+      );
+    };
+
+    const clearClones = (column: HTMLElement) => {
+      column.querySelectorAll<HTMLElement>(':scope > .gallery-tile--clone').forEach((clone) => {
+        clone.remove();
+      });
+    };
+
+    /**
+     * Duplicates a column once so its loop can wrap without a visible gap.
+     * Clones are decorative, so they are removed from the tab order and their
+     * clicks are routed back to the matching original tile.
+     */
+    const cloneColumn = (column: HTMLElement): number => {
+      clearClones(column);
+      if (!loopEnabled || stacked || motionQuery.matches) return 0;
+
+      const originals = Array.from(column.children).filter(
+        (node): node is HTMLElement =>
+          node instanceof HTMLElement &&
+          node.classList.contains('gallery-tile') &&
+          !node.classList.contains('gallery-tile--clone'),
+      );
+      if (originals.length === 0) return 0;
+
+      const gap = Number.parseFloat(getComputedStyle(column).rowGap) || 0;
+      const originHeight = column.offsetHeight;
+      const viewportHeight = viewport?.clientHeight ?? 0;
+      if (originHeight <= viewportHeight + gap) return 0;
+
+      const cycle = originHeight + gap;
+
+      originals.forEach((tile) => {
+        const clone = tile.cloneNode(true) as HTMLElement;
+        clone.classList.add('gallery-tile--clone');
+        clone.removeAttribute('data-gallery-tile');
+        clone.setAttribute('aria-hidden', 'true');
+
+        const cloneButton = clone.querySelector<HTMLButtonElement>('[data-gallery-open]');
+        if (cloneButton) {
+          const index = cloneButton.dataset.index ?? '';
+          cloneButton.removeAttribute('data-gallery-open');
+          cloneButton.setAttribute('tabindex', '-1');
+          cloneButton.removeAttribute('aria-haspopup');
+          cloneButton.removeAttribute('aria-controls');
+          cloneButton.addEventListener('click', (event) => {
+            event.preventDefault();
+            const source = grid.querySelector<HTMLButtonElement>(
+              `[data-gallery-open][data-index="${index}"]`,
+            );
+            source?.click();
+          });
+        }
+
+        clone.querySelectorAll<HTMLImageElement>('[data-gallery-photo]').forEach((image) => {
+          image.removeAttribute('data-gallery-photo');
+          image.setAttribute('loading', 'eager');
+        });
+
+        column.appendChild(clone);
+      });
+
+      return cycle;
+    };
+
+    const refreshLoops = () => {
+      const left = getColumn('left');
+      const right = getColumn('right');
+      if (!left || !right) return;
+
+      leftCycle = cloneColumn(left);
+      rightCycle = cloneColumn(right);
+      leftPosition = wrapPosition(leftPosition, leftCycle);
+      rightPosition = wrapPosition(rightPosition, rightCycle);
+      leftSpeed = leftCycle > 0 ? Math.max(16, leftCycle / 90) : 0;
+      rightSpeed = rightCycle > 0 ? Math.max(16, rightCycle / 90) : 0;
+      applyPositions();
+    };
+
+    const stopLoop = () => {
+      if (animationFrame !== 0) {
+        window.cancelAnimationFrame(animationFrame);
+        animationFrame = 0;
+      }
+      lastFrameTime = 0;
+    };
+
+    const tick = (time: number) => {
+      animationFrame = 0;
+      if (motionQuery.matches) return;
+
+      const delta = lastFrameTime > 0 ? Math.min(0.05, (time - lastFrameTime) / 1000) : 0.016;
+      lastFrameTime = time;
+
+      if (dragPointerId === null) {
+        if (leftCycle > 0) {
+          leftPosition = wrapPosition(leftPosition - leftSpeed * delta, leftCycle);
+        }
+        if (rightCycle > 0) {
+          rightPosition = wrapPosition(rightPosition + rightSpeed * delta, rightCycle);
+        }
+
+        if (Math.abs(velocity) > 0.0005) {
+          const inertia = velocity * delta * 1000;
+          if (leftCycle > 0) leftPosition = wrapPosition(leftPosition + inertia, leftCycle);
+          if (rightCycle > 0) rightPosition = wrapPosition(rightPosition + inertia, rightCycle);
+          velocity *= Math.exp(-3.2 * delta);
+        } else {
+          velocity = 0;
+        }
+
+        applyPositions();
+      }
+
+      animationFrame = window.requestAnimationFrame(tick);
+    };
+
+    const startLoop = () => {
+      if (animationFrame !== 0 || motionQuery.matches) return;
+      lastFrameTime = 0;
+      animationFrame = window.requestAnimationFrame(tick);
+    };
+
+    const syncLoop = () => {
+      if (loopEnabled && !stacked && !motionQuery.matches && !document.hidden) {
+        startLoop();
+      } else {
+        stopLoop();
+      }
+    };
+
+    /**
+     * Keeps the most portrait photo as the tall feature in the wide column, then
+     * stacks the rest into whichever column is shorter. Heights are derived from
+     * each photo's real ratio, so the collage stays stable no matter the DOM
+     * order or how many photos the couple uploads.
+     */
+    const layout = () => {
+      const left = ensureColumn('left');
+      const right = ensureColumn('right');
+
+      const leftWidth = left.clientWidth || grid.clientWidth;
+      const rightWidth = right.clientWidth || Math.round(leftWidth / 1.6);
+
+      const metrics = tiles.map((tile) => ({
+        tile,
+        ratio: readRatio(tile),
+        chrome: readChrome(tile),
+      }));
+
+      left.replaceChildren();
+      right.replaceChildren();
+
+      if (stacked) {
+        metrics.forEach(({ tile }) => left.appendChild(tile));
+        leftCycle = 0;
+        rightCycle = 0;
+        leftPosition = 0;
+        rightPosition = 0;
+        applyPositions();
+        return;
+      }
+
+      const heightAt = (metric: (typeof metrics)[number], width: number) =>
+        metric.chrome + width / metric.ratio;
+      const gap = Number.parseFloat(getComputedStyle(left).rowGap) || 0;
+
+      let feature = metrics[0];
+      for (const metric of metrics) {
+        if (heightAt(metric, leftWidth) > heightAt(feature, leftWidth)) feature = metric;
+      }
+
+      left.appendChild(feature.tile);
+      let leftHeight = heightAt(feature, leftWidth) + gap;
+      let rightHeight = 0;
+
+      for (const metric of metrics) {
+        if (metric === feature) continue;
+
+        if (leftHeight <= rightHeight) {
+          left.appendChild(metric.tile);
+          leftHeight += heightAt(metric, leftWidth) + gap;
+        } else {
+          right.appendChild(metric.tile);
+          rightHeight += heightAt(metric, rightWidth) + gap;
+        }
+      }
+
+      refreshLoops();
+      syncLoop();
+    };
+
+    const schedule = () => {
+      if (layoutFrame) window.cancelAnimationFrame(layoutFrame);
+      layoutFrame = window.requestAnimationFrame(() => {
+        layoutFrame = 0;
+        layout();
+      });
+    };
+
+    const applyRatio = (image: HTMLImageElement) => {
+      if (!image.naturalWidth || !image.naturalHeight) return;
+      const ratio = Math.min(1.9, Math.max(0.6, image.naturalWidth / image.naturalHeight));
+      const tile = image.closest<HTMLElement>('[data-gallery-tile]');
+      if (!tile) return;
+      tile.style.setProperty('--media-ratio', ratio.toFixed(4));
+      schedule();
+    };
+
+    grid.querySelectorAll<HTMLImageElement>('[data-gallery-photo]').forEach((image) => {
+      if (image.complete && image.naturalWidth > 0) {
+        applyRatio(image);
+      } else {
+        image.addEventListener('load', () => applyRatio(image), { once: true });
+      }
+    });
+
+    const endDrag = (event: PointerEvent) => {
+      if (!viewport || dragPointerId === null || event.pointerId !== dragPointerId) return;
+
+      if (dragDistance > 4) suppressClickUntil = performance.now() + 350;
+      const pointerId = dragPointerId;
+      dragPointerId = null;
+      viewport.classList.remove('is-dragging');
+      if (viewport.hasPointerCapture(pointerId)) viewport.releasePointerCapture(pointerId);
+    };
+
+    if (viewport) {
+      viewport.addEventListener('pointerdown', (event) => {
+        if (event.pointerType === 'touch' || event.button !== 0 || motionQuery.matches) return;
+        if (leftCycle <= 0 && rightCycle <= 0) return;
+
+        dragPointerId = event.pointerId;
+        dragLastY = event.clientY;
+        dragLastTime = performance.now();
+        dragDistance = 0;
+        velocity = 0;
+        viewport.classList.add('is-dragging');
+      });
+
+      viewport.addEventListener('pointermove', (event) => {
+        if (dragPointerId === null || event.pointerId !== dragPointerId) return;
+
+        const now = performance.now();
+        const delta = event.clientY - dragLastY;
+        dragLastY = event.clientY;
+        dragDistance += Math.abs(delta);
+
+        if (dragDistance > 3 && !viewport.hasPointerCapture(event.pointerId)) {
+          viewport.setPointerCapture(event.pointerId);
+        }
+
+        const elapsed = Math.max(8, now - dragLastTime);
+        dragLastTime = now;
+        velocity = Math.max(-2.5, Math.min(2.5, delta / elapsed));
+
+        if (leftCycle > 0) leftPosition = wrapPosition(leftPosition + delta, leftCycle);
+        if (rightCycle > 0) rightPosition = wrapPosition(rightPosition + delta, rightCycle);
+        applyPositions();
+
+        if (event.cancelable) event.preventDefault();
+      });
+
+      window.addEventListener('pointerup', endDrag);
+      window.addEventListener('pointercancel', endDrag);
+      viewport.addEventListener('lostpointercapture', endDrag);
+
+      viewport.addEventListener(
+        'click',
+        (event) => {
+          if (performance.now() < suppressClickUntil) {
+            suppressClickUntil = 0;
+            event.preventDefault();
+            event.stopPropagation();
+          }
+        },
+        true,
+      );
+
+      viewport.addEventListener('dragstart', (event) => event.preventDefault());
+    }
+
+    document.addEventListener('visibilitychange', syncLoop);
+
+    window.addEventListener('resize', schedule);
+    window.addEventListener('orientationchange', schedule);
+    motionQuery.addEventListener('change', () => {
+      stopLoop();
+      leftPosition = 0;
+      rightPosition = 0;
+      velocity = 0;
+      schedule();
+    });
+    if (document.fonts?.ready) {
+      void document.fonts.ready.then(schedule);
+    }
+
+    if (viewport && 'IntersectionObserver' in window) {
+      const visibilityObserver = new IntersectionObserver(
+        (entries) => {
+          if (entries[0]?.isIntersecting) {
+            if (!loopEnabled) {
+              loopEnabled = true;
+              refreshLoops();
+            }
+            syncLoop();
+          } else {
+            stopLoop();
+          }
+        },
+        { rootMargin: '220px 0px' },
+      );
+      visibilityObserver.observe(viewport);
+    } else {
+      loopEnabled = true;
+    }
+
+    layout();
+  }
+
+  function setupModal(kind: ModalKind): void {
+    const modal = document.querySelector<HTMLElement>(
+      kind === 'gallery' ? '[data-gallery-modal]' : '[data-qris-modal]',
+    );
+    if (!modal) return;
+
+    const panel = modal.querySelector<HTMLElement>('.gallery-modal__panel');
+    const closeButton = modal.querySelector<HTMLButtonElement>(
+      kind === 'gallery' ? '[data-gallery-close]' : '[data-qris-close]',
+    );
+
+    let lastFocused: HTMLElement | null = null;
+    let currentIndex = 0;
+
+    const triggers =
+      kind === 'gallery'
+        ? Array.from(document.querySelectorAll<HTMLButtonElement>('[data-gallery-open]')).sort(
+            (a, b) => Number(a.dataset.index ?? 0) - Number(b.dataset.index ?? 0),
+          )
+        : [];
+
+    const getFocusable = (): HTMLElement[] => {
+      if (!panel) return [];
+      return Array.from(
+        panel.querySelectorAll<HTMLElement>(
+          'button, [href], input, select, textarea, [tabindex]:not([tabindex="-1"])',
+        ),
+      ).filter((element) => !element.hasAttribute('disabled') && !element.hidden);
+    };
+
+    const close = () => {
+      modal.dataset.open = 'false';
+      modal.setAttribute('aria-hidden', 'true');
+      if (lastFocused) lastFocused.focus({ preventScroll: true });
+    };
+
+    const open = () => {
+      lastFocused = document.activeElement instanceof HTMLElement ? document.activeElement : null;
+      modal.dataset.open = 'true';
+      modal.setAttribute('aria-hidden', 'false');
+      closeButton?.focus({ preventScroll: true });
+    };
+
+    const image = modal.querySelector<HTMLImageElement>('[data-gallery-image]');
+    const counter = modal.querySelector<HTMLElement>('[data-gallery-counter]');
+    const navWrap = modal.querySelector<HTMLElement>('[data-gallery-nav]');
+    const prevButton = modal.querySelector<HTMLButtonElement>('[data-gallery-prev]');
+    const nextButton = modal.querySelector<HTMLButtonElement>('[data-gallery-next]');
+
+    const renderPhoto = (index: number) => {
+      if (triggers.length === 0) return;
+      currentIndex = (index + triggers.length) % triggers.length;
+      const trigger = triggers[currentIndex];
+      const src = trigger.dataset.src ?? '';
+      const captionText = trigger.dataset.caption ?? '';
+
+      if (image) {
+        image.src = src;
+        image.alt = captionText || 'Foto prewedding';
+      }
+      if (counter) {
+        counter.textContent = `${currentIndex + 1} / ${triggers.length}`;
+      }
+      if (navWrap) {
+        navWrap.hidden = triggers.length <= 1;
+      }
+    };
+
+    closeButton?.addEventListener('click', close);
+    prevButton?.addEventListener('click', () => renderPhoto(currentIndex - 1));
+    nextButton?.addEventListener('click', () => renderPhoto(currentIndex + 1));
+
+    modal.addEventListener('click', (event) => {
+      if (event.target === modal) close();
+    });
+
+    document.addEventListener('keydown', (event) => {
+      if (modal.dataset.open !== 'true') return;
+
+      if (event.key === 'Escape') {
+        event.preventDefault();
+        close();
+        return;
+      }
+
+      if (kind === 'gallery' && triggers.length > 1) {
+        if (event.key === 'ArrowLeft') {
+          event.preventDefault();
+          renderPhoto(currentIndex - 1);
+          return;
+        }
+        if (event.key === 'ArrowRight') {
+          event.preventDefault();
+          renderPhoto(currentIndex + 1);
+          return;
+        }
+      }
+
+      if (event.key === 'Tab') {
+        const focusable = getFocusable();
+        if (focusable.length === 0) return;
+        const first = focusable[0];
+        const last = focusable[focusable.length - 1];
+        if (event.shiftKey && document.activeElement === first) {
+          event.preventDefault();
+          last.focus();
+        } else if (!event.shiftKey && document.activeElement === last) {
+          event.preventDefault();
+          first.focus();
+        }
+      }
+    });
+
+    if (kind === 'gallery') {
+      triggers.forEach((trigger, index) => {
+        trigger.addEventListener('click', () => {
+          renderPhoto(index);
+          open();
+        });
+      });
+    } else {
+      document.querySelectorAll<HTMLButtonElement>('[data-qris-open]').forEach((trigger) => {
+        trigger.addEventListener('click', open);
+      });
+    }
+  }
+
+  setupCopyButtons();
+  setupGalleryMasonry();
+  setupModal('gallery');
+  setupModal('qris');
+</script>
+
+<style>
+  .gallery {
+    position: relative;
+    padding-top: 52px;
+    padding-bottom: 76px;
+    background:
+      linear-gradient(180deg, #f9f6f0 0%, rgba(249, 246, 240, 0) 150px),
+      radial-gradient(circle at 50% 14%, rgba(255, 253, 247, 0.9), transparent 54%),
+      var(--cream);
+    text-align: center;
+    overflow: hidden;
+    isolation: isolate;
+  }
+
+  .gallery__backdrop {
+    position: absolute;
+    inset: -40px 0 0;
+    z-index: 0;
+    pointer-events: none;
+  }
+
+  .gallery__curve {
+    position: absolute;
+    bottom: -1px;
+    left: 0;
+    z-index: 4;
+    width: 100%;
+    height: 44px;
+    pointer-events: none;
+  }
+
+  .gallery__batik {
+    position: absolute;
+    inset: 0;
+    background-image: url("/assets/patterns/batik-floral-cream-tile.webp");
+    background-size: 520px;
+    opacity: 0.1;
+    mix-blend-mode: multiply;
+    mask-image: linear-gradient(to bottom, transparent 0%, rgba(0, 0, 0, 0.72) 9%, rgba(0, 0, 0, 0.4) 38%, transparent 72%);
+    -webkit-mask-image: linear-gradient(to bottom, transparent 0%, rgba(0, 0, 0, 0.72) 9%, rgba(0, 0, 0, 0.4) 38%, transparent 72%);
+  }
+
+  .gallery__bloom {
+    position: absolute;
+    top: -66px;
+    right: -94px;
+    width: 286px;
+    height: 286px;
+    object-fit: contain;
+    opacity: 0.17;
+    transform: rotate(128deg);
+    filter: saturate(0.3) sepia(0.36) brightness(1.16);
+  }
+
+  .gallery__header {
+    position: relative;
+    z-index: 1;
+    max-width: 348px;
+    margin-inline: auto;
+  }
+
+  .gallery__title-row {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+  }
+
+  .gallery__title {
+    font-family: var(--font-display);
+    font-size: clamp(1.92rem, 8.2vw, 2.32rem);
+    font-weight: 600;
+    letter-spacing: 0.005em;
+    line-height: 1.12;
+    color: #1b2639;
+  }
+
+  .gallery__wing {
+    flex: 0 0 auto;
+    width: clamp(28px, 9vw, 46px);
+    height: auto;
+    margin-top: 5px;
+    opacity: 0.92;
+  }
+
+  .gallery__wing--flip {
+    transform: scaleX(-1);
+  }
+
+  .gallery__divider {
+    display: block;
+    width: min(252px, 78%);
+    height: auto;
+    margin: 9px auto 0;
+    opacity: 0.95;
+  }
+
+  .gallery__hint {
+    margin: 10px auto 0;
+    font-size: 0.76rem;
+    letter-spacing: 0.015em;
+    line-height: 1.6;
+    color: var(--ink-muted);
+  }
+
+  .gallery__petal {
+    position: absolute;
+    z-index: 3;
+    opacity: 0;
+    pointer-events: none;
+    will-change: transform, opacity;
+  }
+
+  .gallery__petal--one {
+    top: 34px;
+    left: 18px;
+    width: 30px;
+  }
+
+  .gallery__petal--two {
+    top: 168px;
+    right: 16px;
+    width: 22px;
+  }
+
+  .gallery__viewport {
+    position: relative;
+    z-index: 1;
+    height: clamp(420px, 54vh, 500px);
+    margin-top: 28px;
+    overflow: hidden;
+    border-radius: 20px;
+    background: #fbf9f4;
+    box-shadow:
+      0 22px 48px rgba(22, 32, 50, 0.1),
+      inset 0 1px 0 rgba(255, 255, 255, 0.8);
+    isolation: isolate;
+    touch-action: pan-y;
+  }
+
+  @media (hover: hover) and (pointer: fine) {
+    .gallery__viewport {
+      cursor: grab;
+    }
+
+    .gallery__viewport.is-dragging {
+      cursor: grabbing;
+    }
+  }
+
+  .gallery__viewport.is-dragging {
+    user-select: none;
+  }
+
+  .gallery__viewport::before,
+  .gallery__viewport::after {
+    content: "";
+    position: absolute;
+    left: 0;
+    right: 0;
+    z-index: 2;
+    height: 56px;
+    pointer-events: none;
+  }
+
+  .gallery__viewport::before {
+    top: 0;
+    background: linear-gradient(180deg, #fbf9f4 0%, rgba(251, 249, 244, 0.82) 38%, rgba(251, 249, 244, 0) 100%);
+  }
+
+  .gallery__viewport::after {
+    bottom: 0;
+    background: linear-gradient(0deg, #fbf9f4 0%, rgba(251, 249, 244, 0.82) 38%, rgba(251, 249, 244, 0) 100%);
+  }
+
+  .gallery__grid {
+    position: relative;
+    z-index: 1;
+    display: grid;
+    grid-template-columns: 1.6fr 1fr;
+    gap: 18px 13px;
+    align-items: start;
+    height: 100%;
+    text-align: left;
+  }
+
+  .gallery__col {
+    display: flex;
+    flex-direction: column;
+    gap: 18px;
+    min-width: 0;
+    will-change: transform;
+  }
+
+  .gallery__viewport[data-layout="single"],
+  .gallery__viewport[data-layout="stack"] {
+    height: auto;
+    overflow: visible;
+    border-radius: 0;
+    background: transparent;
+    box-shadow: none;
+  }
+
+  .gallery__viewport[data-layout="single"]::before,
+  .gallery__viewport[data-layout="single"]::after,
+  .gallery__viewport[data-layout="stack"]::before,
+  .gallery__viewport[data-layout="stack"]::after {
+    display: none;
+  }
+
+  .gallery__grid[data-layout="single"],
+  .gallery__grid[data-layout="stack"] {
+    grid-template-columns: minmax(0, 1fr);
+    height: auto;
+  }
+
+  .gallery__col:empty {
+    display: none;
+  }
+
+  .gallery-tile {
+    min-width: 0;
+    margin: 0;
+    will-change: transform, opacity;
+  }
+
+  .gallery-tile__frame {
+    position: relative;
+    display: block;
+    width: 100%;
+    padding: 0;
+    overflow: hidden;
+    border: 0;
+    border-radius: 9px;
+    background: transparent;
+    box-shadow: 0 12px 26px rgba(22, 32, 50, 0.12);
+    transition: transform 0.35s ease, box-shadow 0.35s ease;
+  }
+
+  .gallery-tile:hover .gallery-tile__frame,
+  .gallery-tile:focus-within .gallery-tile__frame {
+    transform: translateY(-3px);
+    box-shadow: 0 18px 32px rgba(22, 32, 50, 0.16);
+  }
+
+  .gallery-tile__media {
+    position: relative;
+    display: block;
+    overflow: hidden;
+    border-radius: 4px;
+    background: var(--cream-deep);
+  }
+
+  .gallery-tile__media img {
+    width: 100%;
+    aspect-ratio: var(--media-ratio, 0.75);
+    object-fit: cover;
+    user-select: none;
+    -webkit-user-drag: none;
+    transition: transform 0.7s cubic-bezier(0.22, 0.61, 0.36, 1);
+  }
+
+  .gallery-tile--clone {
+    pointer-events: auto;
+  }
+
+  .gallery-tile:hover .gallery-tile__media img {
+    transform: scale(1.035);
+  }
+
+  .gallery-tile__badge {
+    position: absolute;
+    right: 7px;
+    bottom: 7px;
+    display: grid;
+    place-items: center;
+    width: 30px;
+    height: 30px;
+    border: 0;
+    border-radius: 999px;
+    background: rgba(22, 32, 50, 0.72);
+    color: var(--cream);
+    opacity: 0.82;
+    backdrop-filter: blur(2px);
+    transition: transform 0.2s ease, opacity 0.2s ease, background-color 0.2s ease;
+  }
+
+  .gallery-tile:hover .gallery-tile__badge,
+  .gallery-tile:focus-within .gallery-tile__badge {
+    transform: scale(1.08);
+    opacity: 1;
+    background: var(--navy);
+  }
+
+  .gallery__empty {
+    position: relative;
+    z-index: 1;
+    max-width: 342px;
+    margin: 26px auto 0;
+    padding: 34px 22px;
+    border: 0;
+    border-radius: 14px;
+    background: rgba(255, 255, 255, 0.42);
+  }
+
+  .gallery__empty .script {
+    font-size: 2rem;
+    color: var(--blue-ink);
+  }
+
+  .gallery__empty p:last-child {
+    margin-top: 6px;
+    font-size: 0.85rem;
+    color: var(--ink-muted);
+  }
+
+  .envelope {
+    position: relative;
+    z-index: 1;
+    margin-top: 40px;
+    padding: 28px 20px 24px;
+    background:
+      radial-gradient(circle at 50% 0%, rgba(197, 160, 89, 0.16), transparent 58%),
+      var(--navy);
+    border: 0;
+    border-radius: 18px;
+    color: var(--cream);
+    text-align: center;
+    overflow: hidden;
+    box-shadow: 0 20px 44px rgba(14, 22, 36, 0.18);
+  }
+
+  .envelope__batik {
+    position: absolute;
+    inset: 0;
+    background-image: url("/assets/patterns/batik-floral-cream-tile.webp");
+    background-size: 260px;
+    opacity: 0.08;
+    filter: invert(1);
+    mix-blend-mode: screen;
+    pointer-events: none;
+  }
+
+  .envelope__head {
+    position: relative;
+    z-index: 1;
+  }
+
+  .envelope__script {
+    font-size: 2.05rem;
+    color: var(--gold-light);
+  }
+
+  .envelope__title {
+    margin-top: 2px;
+    font-size: 1.55rem;
+    color: var(--cream);
+  }
+
+  .envelope__intro {
+    max-width: 310px;
+    margin: 10px auto 0;
+    font-size: 0.8rem;
+    line-height: 1.7;
+    color: #c8d3e3;
+  }
+
+  .envelope__bank {
+    position: relative;
+    z-index: 1;
+    margin-top: 20px;
+    padding: 20px 16px 16px;
+    background: rgba(255, 255, 255, 0.06);
+    border: 0;
+    border-radius: 12px;
+  }
+
+  .envelope__bank-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+  }
+
+  .envelope__bank-name {
+    font-family: var(--font-display);
+    font-size: 1.35rem;
+    font-weight: 600;
+    letter-spacing: 0.12em;
+    color: var(--cream);
+  }
+
+  .envelope__bank-chip {
+    width: 34px;
+    height: 24px;
+    border-radius: 5px;
+    background: linear-gradient(135deg, #e9dcc0, #c5a059);
+    opacity: 0.9;
+  }
+
+  .envelope__account {
+    margin-top: 12px;
+    font-family: var(--font-display);
+    font-size: 1.75rem;
+    font-weight: 600;
+    letter-spacing: 0.1em;
+    color: var(--gold-light);
+    font-variant-numeric: tabular-nums;
+  }
+
+  .envelope__holder {
+    margin-top: 4px;
+    font-size: 0.8rem;
+    color: #c8d3e3;
+  }
+
+  .envelope__copy-btn.btn {
+    min-height: 44px;
+    margin-top: 16px;
+  }
+
+  .envelope__feedback {
+    min-height: 18px;
+    margin-top: 8px;
+    font-size: 0.74rem;
+    color: var(--gold-light);
+  }
+
+  .envelope__qris {
+    position: relative;
+    z-index: 1;
+    margin-top: 18px;
+  }
+
+  .envelope__qris-button {
+    display: inline-flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 8px;
+    padding: 12px;
+    background: var(--cream);
+    border: 0;
+    border-radius: 12px;
+    color: var(--navy);
+    box-shadow: 0 10px 24px rgba(5, 10, 18, 0.22);
+    font-size: 0.74rem;
+    font-weight: 600;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+  }
+
+  .envelope__qris-button img {
+    width: 132px;
+    height: 132px;
+    object-fit: contain;
+  }
+
+  .gallery-modal__bar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 12px;
+  }
+
+  .gallery-modal__counter {
+    font-size: 0.78rem;
+    font-weight: 600;
+    letter-spacing: 0.1em;
+    color: var(--ink-muted);
+  }
+
+  .gallery-modal__bar .gallery-modal__close {
+    position: static;
+  }
+
+  .gallery-modal__stage {
+    overflow: hidden;
+    border-radius: 10px;
+    background: var(--cream-deep);
+  }
+
+  .gallery-modal__image {
+    width: 100%;
+    max-height: 58dvh;
+    object-fit: contain;
+  }
+
+  .gallery-modal__nav {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 10px;
+    margin-top: 14px;
+  }
+
+  .gallery-modal__nav-btn {
+    min-height: 44px;
+    padding: 8px 14px;
+    border: 0;
+    border-radius: 10px;
+    background: var(--cream-card);
+    box-shadow: 0 6px 16px rgba(22, 32, 50, 0.1);
+    font-size: 0.82rem;
+    font-weight: 600;
+    color: var(--ink);
+    transition: background-color 0.2s ease;
+  }
+
+  .gallery-modal__nav-btn:hover {
+    background: rgba(197, 160, 89, 0.16);
+  }
+
+  .gallery-modal__panel--qris {
+    text-align: center;
+  }
+
+  .qris-modal__title {
+    margin-bottom: 12px;
+    font-size: 1.6rem;
+  }
+
+  .qris-modal__image {
+    width: min(100%, 300px);
+    margin-inline: auto;
+    border: 0;
+    border-radius: 10px;
+  }
+
+  .qris-modal__copy {
+    max-width: 300px;
+    margin: 14px auto 0;
+    font-size: 0.84rem;
+    line-height: 1.7;
+    color: var(--ink-muted);
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .gallery__petal {
+      display: none;
+    }
+
+    .gallery__viewport {
+      height: auto;
+      overflow: visible;
+      border-radius: 0;
+      background: transparent;
+      box-shadow: none;
+    }
+
+    .gallery__viewport::before,
+    .gallery__viewport::after {
+      display: none;
+    }
+
+    .gallery__grid {
+      height: auto;
+    }
+
+    .gallery__col {
+      transform: none !important;
+      will-change: auto;
+    }
+  }
+</style>

@@ -1,0 +1,942 @@
+---
+import {
+  eventEndIso,
+  eventStartIso,
+  formatIndonesianDate,
+} from '../../lib/format';
+
+type Props = {
+  akadDate: string;
+  akadTime: string;
+  akadLocation: string;
+  akadMapsUrl: string;
+  resepsiDate: string;
+  resepsiTime: string;
+  resepsiLocation: string;
+  resepsiMapsUrl: string;
+  resepsi2Label?: string | null;
+  resepsi2Date?: string | null;
+  resepsi2Time?: string | null;
+  resepsi2Location?: string | null;
+  resepsi2MapsUrl?: string | null;
+  brideName: string;
+  groomName: string;
+};
+
+const {
+  akadDate,
+  akadTime,
+  akadLocation,
+  akadMapsUrl,
+  resepsiDate,
+  resepsiTime,
+  resepsiLocation,
+  resepsiMapsUrl,
+  resepsi2Label,
+  resepsi2Date,
+  resepsi2Time,
+  resepsi2Location,
+  resepsi2MapsUrl,
+  brideName,
+  groomName,
+} = Astro.props;
+
+const akadStart = eventStartIso(akadDate, akadTime);
+const akadEnd = eventEndIso(akadDate, akadTime);
+const resepsiStart = eventStartIso(resepsiDate, resepsiTime);
+const resepsiEnd = eventEndIso(resepsiDate, resepsiTime);
+const coupleLabel = `${brideName} & ${groomName}`;
+const calendarDescription = `Akad nikah dan resepsi pernikahan ${coupleLabel}. Kami menantikan doa dan kehadiran Anda.`;
+const corners = ['tl', 'tr', 'bl', 'br'] as const;
+
+function splitLocation(value: string): { venue: string; address: string } {
+  const [venue, ...rest] = value.split(',');
+  return {
+    venue: venue.trim(),
+    address: rest.join(',').trim(),
+  };
+}
+
+function mapsSearchUrl(location: string): string {
+  return `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(location)}`;
+}
+
+function timeLabel(value: string): string {
+  const trimmed = value.trim();
+  return /^(pukul|jam)\b/i.test(trimmed) ? trimmed : `Pukul ${trimmed}`;
+}
+
+const events = [
+  {
+    id: 'akad',
+    name: 'Akad Nikah',
+    date: akadDate,
+    time: akadTime,
+    ...splitLocation(akadLocation),
+    mapsUrl: akadMapsUrl || mapsSearchUrl(akadLocation),
+    start: akadStart,
+    end: akadEnd,
+  },
+  {
+    id: 'resepsi',
+    name: 'Resepsi',
+    date: resepsiDate,
+    time: resepsiTime,
+    ...splitLocation(resepsiLocation),
+    mapsUrl: resepsiMapsUrl || mapsSearchUrl(resepsiLocation),
+    start: resepsiStart,
+    end: resepsiEnd,
+  },
+];
+
+if (resepsi2Date && resepsi2Location) {
+  const resepsi2TimeValue = resepsi2Time?.trim() || 'Jam Bebas';
+  events.push({
+    id: 'resepsi-kedua',
+    name: resepsi2Label?.trim() || 'Ngunduh Mantu',
+    date: resepsi2Date,
+    time: resepsi2TimeValue,
+    ...splitLocation(resepsi2Location),
+    mapsUrl: resepsi2MapsUrl || mapsSearchUrl(resepsi2Location),
+    start: eventStartIso(resepsi2Date, resepsi2TimeValue),
+    end: eventEndIso(resepsi2Date, resepsi2TimeValue),
+  });
+}
+---
+
+<section id="events" class="events invite-section" aria-labelledby="events-title">
+  <div class="events__backdrop" aria-hidden="true" data-parallax="0.2">
+    <div class="events__batik"></div>
+    <div class="events__glow"></div>
+  </div>
+
+  <div class="events__parasol" aria-hidden="true" data-parallax="0.55">
+    <img
+      src="/assets/ornaments/parasol-standing-white.webp"
+      alt=""
+      width="900"
+      height="1200"
+      loading="lazy"
+      decoding="async"
+      data-ambient-sway
+    />
+  </div>
+
+  <div class="events__bloom" aria-hidden="true" data-parallax="0.3">
+    <img
+      class="events__bloom-sage"
+      src="/assets/ornaments/leaf-sage-branch.webp"
+      alt=""
+      width="150"
+      height="190"
+      loading="lazy"
+      decoding="async"
+    />
+    <img
+      class="events__bloom-main"
+      src="/assets/ornaments/hydrangea-cluster-blue.webp"
+      alt=""
+      width="260"
+      height="260"
+      loading="lazy"
+      decoding="async"
+    />
+  </div>
+
+  <header class="events__header">
+    <div class="events__crest" data-reveal>
+      <img
+        src="/assets/ornaments/gunungan-gold-line.webp"
+        alt=""
+        width="66"
+        height="90"
+        loading="lazy"
+        decoding="async"
+      />
+    </div>
+    <h2 id="events-title" class="events__title script" data-reveal="mask">Rangkaian Acara</h2>
+    <svg class="events__flourish" viewBox="0 0 260 30" fill="none" aria-hidden="true" data-reveal>
+      <path d="M6 15h88M166 15h88" stroke="#C5A059" stroke-width="1" opacity="0.75" />
+      <path d="M96 15c8-7 16-7 24 0M140 15c8-7 16-7 24 0" stroke="#C5A059" stroke-width="0.9" opacity="0.7" />
+      <path d="M130 5c6 6 6 14 0 20-6-6-6-14 0-20Z" fill="#C5A059" />
+      <path d="M130 11c3 3 3 6 0 9-3-3-3-6 0-9Z" fill="#F7EFE0" opacity="0.85" />
+      <circle cx="90" cy="15" r="1.8" fill="#C5A059" />
+      <circle cx="170" cy="15" r="1.8" fill="#C5A059" />
+    </svg>
+    <p class="events__copy" data-reveal>
+      Merupakan suatu kebahagiaan bagi kami apabila Bapak, Ibu, dan Saudara/i berkenan hadir
+      memberikan doa restu.
+    </p>
+  </header>
+
+  <div
+    class="countdown"
+    data-countdown
+    data-target={akadStart}
+    data-countdown-card
+    aria-label="Hitung mundur menuju akad nikah"
+  >
+    {corners.map((corner) => (
+      <svg class={`countdown__corner countdown__corner--${corner}`} viewBox="0 0 64 64" aria-hidden="true">
+        <use href="#event-countdown-corner" />
+      </svg>
+    ))}
+
+    <span class="countdown__sheen" aria-hidden="true"></span>
+    <p class="countdown__label">Countdown Menuju Hari Bahagia</p>
+    <div class="countdown__grid">
+      <div class="countdown__unit" data-countdown-tile>
+        <span class="countdown__value" data-countdown-days>00</span>
+        <span class="countdown__caption">Hari</span>
+      </div>
+      <div class="countdown__unit" data-countdown-tile>
+        <span class="countdown__value" data-countdown-hours>00</span>
+        <span class="countdown__caption">Jam</span>
+      </div>
+      <div class="countdown__unit" data-countdown-tile>
+        <span class="countdown__value" data-countdown-minutes>00</span>
+        <span class="countdown__caption">Menit</span>
+      </div>
+      <div class="countdown__unit" data-countdown-tile>
+        <span class="countdown__value" data-countdown-seconds>00</span>
+        <span class="countdown__caption">Detik</span>
+      </div>
+    </div>
+    <p class="countdown__note" data-countdown-note>Insya Allah, kami menanti kehadiran Anda.</p>
+  </div>
+
+  <div class="events__list">
+    {events.map((event) => (
+      <article class="event-card" data-event-card>
+        {corners.map((corner) => (
+          <svg class={`event-card__corner event-card__corner--${corner}`} viewBox="0 0 72 72" aria-hidden="true">
+            <use href="#event-card-corner" />
+          </svg>
+        ))}
+
+        <div class="event-card__head">
+          <h3 class="event-card__title">{event.name}</h3>
+          <svg class="event-card__ornament" viewBox="0 0 140 16" fill="none" aria-hidden="true">
+            <path d="M6 8h42M92 8h42" stroke="#C5A059" stroke-width="0.9" opacity="0.75" />
+            <path d="M54 8c5-4 9-4 14 0M72 8c5-4 9-4 14 0" stroke="#C5A059" stroke-width="0.9" opacity="0.7" />
+            <path d="M70 3c5 5 5 7 0 10-5-3-5-5 0-10Z" fill="#C5A059" />
+            <circle cx="50" cy="8" r="1.5" fill="#C5A059" />
+            <circle cx="90" cy="8" r="1.5" fill="#C5A059" />
+          </svg>
+        </div>
+
+        <ul class="event-card__rows">
+          <li class="event-card__row">
+            <span class="event-card__icon" aria-hidden="true">
+              <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+                <rect x="3" y="4.5" width="18" height="16.5" rx="2.5"></rect>
+                <path d="M3 9.5h18M8 2.5v4M16 2.5v4"></path>
+              </svg>
+            </span>
+            <div class="event-card__text">
+              <p class="event-card__value">{formatIndonesianDate(event.date)}</p>
+            </div>
+          </li>
+          <li class="event-card__row">
+            <span class="event-card__icon" aria-hidden="true">
+              <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+                <circle cx="12" cy="12" r="9"></circle>
+                <path d="M12 7.5v5l3.4 2"></path>
+              </svg>
+            </span>
+            <div class="event-card__text">
+              <p class="event-card__value">{timeLabel(event.time)}</p>
+            </div>
+          </li>
+          <li class="event-card__row">
+            <span class="event-card__icon" aria-hidden="true">
+              <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0Z"></path>
+                <circle cx="12" cy="10" r="2.8"></circle>
+              </svg>
+            </span>
+            <div class="event-card__text">
+              <p class="event-card__value">{event.venue}</p>
+              {event.address && <p class="event-card__subvalue">{event.address}</p>}
+            </div>
+          </li>
+        </ul>
+
+        <div class="event-card__actions">
+          <a
+            class="event-card__maps"
+            href={event.mapsUrl}
+            target="_blank"
+            rel="noopener noreferrer"
+          >
+            <svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0Z"></path>
+              <circle cx="12" cy="10" r="2.8"></circle>
+            </svg>
+            Buka Google Maps
+          </a>
+
+          <button
+            class="event-card__save"
+            type="button"
+            data-calendar
+            data-start={event.start}
+            data-end={event.end}
+            data-title={`${event.name} - ${coupleLabel}`}
+            data-location={`${event.venue}, ${event.address}`}
+            data-description={calendarDescription}
+            data-filename={`undangan-${event.id}-${brideName.split(' ')[0]}`}
+          >
+            <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <rect x="3" y="4.5" width="18" height="16.5" rx="2.5"></rect>
+              <path d="M3 9.5h18M8 2.5v4M16 2.5v4"></path>
+            </svg>
+            Simpan Kalender
+          </button>
+        </div>
+
+        <p class="event-card__feedback" data-calendar-feedback role="status" aria-live="polite"></p>
+      </article>
+    ))}
+  </div>
+
+  <svg class="events__defs" width="0" height="0" aria-hidden="true" focusable="false">
+    <defs>
+      <symbol id="event-countdown-corner" viewBox="0 0 64 64">
+        <path d="M3 61V22C3 12 12 3 22 3h39" stroke="#D9B877" stroke-width="1.1" fill="none" />
+        <path d="M9 61V25c0-8 6-14 14-14h38" stroke="#D9B877" stroke-width="0.6" opacity="0.55" fill="none" />
+        <path d="M18 34c-5-2-7-7-5-12 5 2 7 6 5 12Z" fill="#D9B877" opacity="0.8" />
+        <path d="M30 20c-2-5-7-8-12-6 2 5 6 8 12 6Z" fill="#D9B877" opacity="0.7" />
+        <path d="M16 16c7 3 12 8 14 15" stroke="#E2C585" stroke-width="0.9" fill="none" stroke-linecap="round" />
+        <circle cx="15" cy="15" r="1.8" fill="#E2C585" />
+      </symbol>
+
+      <symbol id="event-card-corner" viewBox="0 0 72 72">
+        <path d="M5 67V26C5 14 14 5 26 5h41" stroke="#C5A059" stroke-width="1.2" fill="none" />
+        <path d="M12 67V29c0-9 7-16 16-16h39" stroke="#C5A059" stroke-width="0.7" opacity="0.55" fill="none" />
+        <path d="M24 38c-6-2-9-8-6-14 6 3 9 8 6 14Z" fill="#C5A059" opacity="0.8" />
+        <path d="M38 24c-2-6-8-9-14-6 3 6 8 9 14 6Z" fill="#C5A059" opacity="0.68" />
+        <path d="M20 20c9 3 15 10 17 19" stroke="#E2C585" stroke-width="1" fill="none" stroke-linecap="round" />
+        <circle cx="19" cy="19" r="2.4" fill="#E2C585" />
+      </symbol>
+    </defs>
+  </svg>
+</section>
+
+<script>
+  type CountdownElements = {
+    days: HTMLElement | null;
+    hours: HTMLElement | null;
+    minutes: HTMLElement | null;
+    seconds: HTMLElement | null;
+    note: HTMLElement | null;
+  };
+
+  const pad = (value: number) => String(value).padStart(2, '0');
+
+  function startCountdown(): void {
+    const container = document.querySelector<HTMLElement>('[data-countdown]');
+    if (!container) return;
+
+    const target = new Date(container.dataset.target ?? '').getTime();
+    if (Number.isNaN(target)) return;
+
+    const elements: CountdownElements = {
+      days: container.querySelector('[data-countdown-days]'),
+      hours: container.querySelector('[data-countdown-hours]'),
+      minutes: container.querySelector('[data-countdown-minutes]'),
+      seconds: container.querySelector('[data-countdown-seconds]'),
+      note: container.querySelector('[data-countdown-note]'),
+    };
+
+    const tick = () => {
+      const distance = target - Date.now();
+
+      if (distance <= 0) {
+        if (elements.days) elements.days.textContent = '00';
+        if (elements.hours) elements.hours.textContent = '00';
+        if (elements.minutes) elements.minutes.textContent = '00';
+        if (elements.seconds) elements.seconds.textContent = '00';
+        if (elements.note) elements.note.textContent = 'Alhamdulillah, hari bahagia telah tiba.';
+        window.clearInterval(timer);
+        return;
+      }
+
+      const days = Math.floor(distance / 86_400_000);
+      const hours = Math.floor((distance % 86_400_000) / 3_600_000);
+      const minutes = Math.floor((distance % 3_600_000) / 60_000);
+      const seconds = Math.floor((distance % 60_000) / 1_000);
+
+      if (elements.days) elements.days.textContent = pad(days);
+      if (elements.hours) elements.hours.textContent = pad(hours);
+      if (elements.minutes) elements.minutes.textContent = pad(minutes);
+      if (elements.seconds) elements.seconds.textContent = pad(seconds);
+    };
+
+    tick();
+    const timer = window.setInterval(tick, 1_000);
+  }
+
+  function toIcsDate(iso: string): string {
+    const date = new Date(iso);
+    if (Number.isNaN(date.getTime())) return '';
+    return date.toISOString().replace(/[-:]/g, '').replace(/\.\d{3}Z$/, 'Z');
+  }
+
+  function escapeIcs(value: string): string {
+    return value.replace(/\\/g, '\\\\').replace(/\n/g, '\\n').replace(/,/g, '\\,').replace(/;/g, '\\;');
+  }
+
+  function bindCalendarButtons(): void {
+    document.querySelectorAll<HTMLButtonElement>('[data-calendar]').forEach((button) => {
+      button.addEventListener('click', () => {
+        const start = toIcsDate(button.dataset.start ?? '');
+        const end = toIcsDate(button.dataset.end ?? '');
+        if (!start || !end) return;
+
+        const title = button.dataset.title ?? 'Undangan Pernikahan';
+        const location = button.dataset.location ?? '';
+        const description = button.dataset.description ?? '';
+        const filename = button.dataset.filename ?? 'undangan-pernikahan';
+        const stamp = toIcsDate(new Date().toISOString());
+
+        const lines = [
+          'BEGIN:VCALENDAR',
+          'VERSION:2.0',
+          'PRODID:-//Modern Javanese Royal//Wedding Invitation//ID',
+          'CALSCALE:GREGORIAN',
+          'METHOD:PUBLISH',
+          'BEGIN:VEVENT',
+          `UID:${Date.now()}@wedding-invitation`,
+          `DTSTAMP:${stamp}`,
+          `DTSTART:${start}`,
+          `DTEND:${end}`,
+          `SUMMARY:${escapeIcs(title)}`,
+          `LOCATION:${escapeIcs(location)}`,
+          `DESCRIPTION:${escapeIcs(description)}`,
+          'END:VEVENT',
+          'END:VCALENDAR',
+        ];
+
+        const blob = new Blob([lines.join('\r\n')], { type: 'text/calendar;charset=utf-8' });
+        const url = URL.createObjectURL(blob);
+        const link = document.createElement('a');
+        link.href = url;
+        link.download = `${filename}.ics`;
+        document.body.appendChild(link);
+        link.click();
+        link.remove();
+        window.setTimeout(() => URL.revokeObjectURL(url), 2_000);
+
+        const feedback = button
+          .closest('.event-card')
+          ?.querySelector<HTMLElement>('[data-calendar-feedback]');
+        if (feedback) {
+          feedback.textContent = 'File kalender (.ics) berhasil diunduh.';
+          window.setTimeout(() => {
+            feedback.textContent = '';
+          }, 4_000);
+        }
+      });
+    });
+  }
+
+  startCountdown();
+  bindCalendarButtons();
+</script>
+
+<style>
+  .events {
+    position: relative;
+    padding: 52px 20px 88px;
+    background:
+      radial-gradient(circle at 50% 8%, rgba(255, 253, 247, 0.96), transparent 56%),
+      linear-gradient(180deg, #f8f1e4 0%, #f3e8d4 calc(100% - 160px), #f9f6f0 100%);
+    overflow: hidden;
+    isolation: isolate;
+  }
+
+  .events__backdrop {
+    position: absolute;
+    inset: -46px 0 0;
+    z-index: 0;
+    pointer-events: none;
+  }
+
+  .events__batik {
+    position: absolute;
+    inset: 0;
+    background-image: url("/assets/patterns/batik-floral-cream-tile.webp");
+    background-size: 560px;
+    opacity: 0.2;
+    mix-blend-mode: multiply;
+    mask-image: linear-gradient(to bottom, rgba(0, 0, 0, 0.95), rgba(0, 0, 0, 0.4) 42%, transparent 76%);
+    -webkit-mask-image: linear-gradient(to bottom, rgba(0, 0, 0, 0.95), rgba(0, 0, 0, 0.4) 42%, transparent 76%);
+  }
+
+  .events__glow {
+    position: absolute;
+    inset: 0;
+    background: radial-gradient(ellipse at 50% 16%, rgba(255, 253, 247, 0.9) 0%, rgba(255, 253, 247, 0.28) 48%, transparent 72%);
+  }
+
+  .events__parasol {
+    position: absolute;
+    top: -28px;
+    left: -72px;
+    z-index: 1;
+    width: 212px;
+    pointer-events: none;
+    filter: drop-shadow(0 16px 24px rgba(22, 32, 50, 0.14));
+    will-change: transform;
+  }
+
+  .events__parasol img {
+    width: 100%;
+    height: auto;
+    transform-origin: 62% 58%;
+    will-change: transform;
+  }
+
+  .events__bloom {
+    position: absolute;
+    top: -66px;
+    right: -98px;
+    z-index: 1;
+    width: 270px;
+    pointer-events: none;
+    will-change: transform;
+  }
+
+  .events__bloom img {
+    width: 100%;
+    height: auto;
+  }
+
+  .events__bloom-main {
+    opacity: 0.22;
+    filter: saturate(0.42) sepia(0.34) brightness(1.12);
+    transform: rotate(14deg);
+  }
+
+  .events__bloom-sage {
+    position: absolute;
+    top: 118px;
+    right: 58px;
+    width: 132px;
+    opacity: 0.24;
+    filter: saturate(0.5) sepia(0.18);
+    transform: rotate(28deg);
+  }
+
+  .events__header {
+    position: relative;
+    z-index: 2;
+    max-width: 336px;
+    margin-inline: auto;
+    text-align: center;
+  }
+
+  .events__crest {
+    display: flex;
+    justify-content: center;
+    width: 66px;
+    margin: 0 auto -6px;
+  }
+
+  .events__crest img {
+    width: 100%;
+    height: auto;
+    filter: saturate(1.32) contrast(1.06) drop-shadow(0 2px 5px rgba(154, 116, 50, 0.24));
+  }
+
+  .events__title {
+    font-family: var(--font-script);
+    font-size: clamp(2.55rem, 11.4vw, 3.05rem);
+    font-weight: 400;
+    line-height: 1;
+    background: linear-gradient(180deg, #e8cf95 0%, #c5a059 48%, #9d7837 100%);
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+    -webkit-text-fill-color: transparent;
+    filter: drop-shadow(0 1px 0 rgba(255, 255, 255, 0.4));
+  }
+
+  .events__flourish {
+    display: block;
+    width: min(224px, 76%);
+    height: auto;
+    margin: 6px auto 0;
+  }
+
+  .events__copy {
+    max-width: 306px;
+    margin: 14px auto 0;
+    font-size: 0.8rem;
+    line-height: 1.68;
+    color: var(--ink-muted);
+    text-wrap: pretty;
+  }
+
+  .countdown {
+    position: relative;
+    z-index: 2;
+    max-width: 340px;
+    margin: 24px auto 0;
+    padding: 22px 14px 14px;
+    overflow: hidden;
+    border: 0;
+    border-radius: 18px;
+    background:
+      radial-gradient(ellipse at 50% 0%, rgba(74, 94, 128, 0.4), transparent 62%),
+      linear-gradient(158deg, #1d2a41 0%, #141e30 58%, #0f1726 100%);
+    box-shadow:
+      0 26px 48px rgba(22, 32, 50, 0.24),
+      0 1px 0 rgba(255, 255, 255, 0.14) inset;
+    text-align: center;
+    will-change: transform, opacity;
+  }
+
+  .countdown__corner {
+    position: absolute;
+    z-index: 2;
+    width: 54px;
+    height: 54px;
+    opacity: 0.95;
+  }
+
+  .countdown__corner--tl {
+    top: -1px;
+    left: -1px;
+  }
+
+  .countdown__corner--tr {
+    top: -1px;
+    right: -1px;
+    transform: rotate(90deg);
+  }
+
+  .countdown__corner--br {
+    right: -1px;
+    bottom: -1px;
+    transform: rotate(180deg);
+  }
+
+  .countdown__corner--bl {
+    bottom: -1px;
+    left: -1px;
+    transform: rotate(270deg);
+  }
+
+  .countdown__sheen {
+    position: absolute;
+    top: -30%;
+    bottom: -30%;
+    left: -70%;
+    z-index: 0;
+    width: 55%;
+    background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.14), transparent);
+    transform: skewX(-18deg);
+    animation: countdown-sheen 9s ease-in-out infinite;
+    pointer-events: none;
+  }
+
+  @keyframes countdown-sheen {
+    0%,
+    58% {
+      transform: translateX(0) skewX(-18deg);
+      opacity: 0;
+    }
+    64% {
+      opacity: 0.9;
+    }
+    82%,
+    100% {
+      transform: translateX(370%) skewX(-18deg);
+      opacity: 0;
+    }
+  }
+
+  .countdown__label {
+    position: relative;
+    z-index: 2;
+    font-family: var(--font-display);
+    font-size: 1.08rem;
+    font-style: italic;
+    font-weight: 600;
+    letter-spacing: 0.015em;
+    color: var(--gold-light);
+  }
+
+  .countdown__grid {
+    position: relative;
+    z-index: 2;
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 8px;
+    margin-top: 14px;
+  }
+
+  .countdown__unit {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 7px;
+    will-change: transform, opacity;
+  }
+
+  .countdown__value {
+    display: grid;
+    place-items: center;
+    width: 100%;
+    min-height: 60px;
+    padding: 4px;
+    border: 0;
+    border-radius: 10px;
+    background: linear-gradient(180deg, rgba(255, 255, 255, 0.075), rgba(255, 255, 255, 0.015));
+    box-shadow: 0 5px 12px rgba(0, 0, 0, 0.2);
+    font-family: var(--font-display);
+    font-size: clamp(1.6rem, 7.8vw, 2.1rem);
+    font-weight: 600;
+    line-height: 1;
+    color: #fbf6ea;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .countdown__caption {
+    font-size: 0.69rem;
+    font-weight: 500;
+    letter-spacing: 0.07em;
+    color: #e7dcc6;
+  }
+
+  .countdown__note {
+    position: relative;
+    z-index: 2;
+    margin-top: 12px;
+    font-size: 0.73rem;
+    line-height: 1.5;
+    color: #b8c4d6;
+  }
+
+  .events__list {
+    position: relative;
+    z-index: 2;
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+    max-width: 336px;
+    margin: 22px auto 0;
+  }
+
+  .event-card {
+    position: relative;
+    padding: 24px 19px 17px;
+    border: 0;
+    border-radius: 18px;
+    background:
+      radial-gradient(ellipse at 50% 0%, rgba(255, 255, 255, 0.92), transparent 54%),
+      linear-gradient(180deg, #fdfaf3 0%, #f8f0e1 100%);
+    box-shadow:
+      0 22px 42px rgba(22, 32, 50, 0.11),
+      0 1px 0 rgba(255, 255, 255, 0.8) inset;
+    will-change: transform, opacity;
+  }
+
+  .event-card__corner {
+    position: absolute;
+    z-index: 1;
+    width: 42px;
+    height: 42px;
+    opacity: 0.92;
+  }
+
+  .event-card__corner--tl {
+    top: 7px;
+    left: 7px;
+  }
+
+  .event-card__corner--tr {
+    top: 7px;
+    right: 7px;
+    transform: rotate(90deg);
+  }
+
+  .event-card__corner--br {
+    right: 7px;
+    bottom: 7px;
+    transform: rotate(180deg);
+  }
+
+  .event-card__corner--bl {
+    bottom: 7px;
+    left: 7px;
+    transform: rotate(270deg);
+  }
+
+  .event-card__head {
+    position: relative;
+    z-index: 2;
+    text-align: center;
+  }
+
+  .event-card__title {
+    font-family: var(--font-display);
+    font-size: 1.56rem;
+    font-weight: 600;
+    letter-spacing: 0.01em;
+    line-height: 1.2;
+    color: #1b2639;
+  }
+
+  .event-card__ornament {
+    display: block;
+    width: 124px;
+    height: auto;
+    margin: 5px auto 0;
+  }
+
+  .event-card__rows {
+    position: relative;
+    z-index: 2;
+    display: flex;
+    flex-direction: column;
+    gap: 11px;
+    margin: 15px 0 0;
+    padding: 0;
+    list-style: none;
+    text-align: left;
+  }
+
+  .event-card__row {
+    display: flex;
+    align-items: flex-start;
+    gap: 10px;
+  }
+
+  .event-card__icon {
+    display: grid;
+    flex: 0 0 auto;
+    place-items: center;
+    width: 20px;
+    height: 20px;
+    margin-top: 2px;
+    color: #a9823d;
+  }
+
+  .event-card__text {
+    min-width: 0;
+  }
+
+  .event-card__value {
+    font-size: 0.9rem;
+    font-weight: 600;
+    line-height: 1.45;
+    color: #243046;
+  }
+
+  .event-card__subvalue {
+    margin-top: 1px;
+    font-size: 0.79rem;
+    font-weight: 400;
+    line-height: 1.5;
+    color: var(--ink-muted);
+  }
+
+  .event-card__actions {
+    position: relative;
+    z-index: 2;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 8px;
+    margin-top: 16px;
+  }
+
+  .event-card__maps {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    min-height: 42px;
+    padding: 0 23px;
+    border-radius: 999px;
+    background: linear-gradient(180deg, #5b8fc6, #3f6e9f);
+    color: #ffffff;
+    font-size: 0.85rem;
+    font-weight: 600;
+    letter-spacing: 0.01em;
+    box-shadow:
+      0 7px 16px rgba(63, 110, 159, 0.22),
+      0 1px 0 rgba(255, 255, 255, 0.4) inset,
+      0 0 0 2px rgba(255, 255, 255, 0.75);
+    transition: transform 0.25s ease, box-shadow 0.25s ease, background-color 0.25s ease;
+  }
+
+  .event-card__maps:hover {
+    transform: translateY(-2px);
+    box-shadow:
+      0 11px 20px rgba(63, 110, 159, 0.28),
+      0 1px 0 rgba(255, 255, 255, 0.4) inset,
+      0 0 0 2px rgba(255, 255, 255, 0.75);
+  }
+
+  .event-card__maps:active {
+    transform: translateY(0);
+  }
+
+  .event-card__save {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    min-height: 36px;
+    padding: 0 10px;
+    border: 0;
+    border-bottom: 1px solid transparent;
+    background: none;
+    font-size: 0.72rem;
+    font-weight: 600;
+    letter-spacing: 0.07em;
+    text-transform: uppercase;
+    color: var(--gold-ink);
+    transition: border-color 0.2s ease, color 0.2s ease;
+  }
+
+  .event-card__save:hover {
+    border-bottom-color: rgba(27, 38, 59, 0.28);
+    color: #72551f;
+  }
+
+  .event-card__feedback {
+    position: relative;
+    z-index: 2;
+    min-height: 16px;
+    margin-top: 6px;
+    font-size: 0.72rem;
+    font-weight: 500;
+    line-height: 1.4;
+    text-align: center;
+    color: var(--blue-ink);
+  }
+
+  .events__defs {
+    position: absolute;
+    width: 0;
+    height: 0;
+    overflow: hidden;
+  }
+
+  @media (min-width: 420px) {
+    .events__parasol {
+      left: -64px;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .countdown__sheen {
+      animation: none;
+      opacity: 0;
+    }
+  }
+</style>

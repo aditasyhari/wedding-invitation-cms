@@ -1,0 +1,313 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import GateCover from '../components/invitation/GateCover.astro';
+import HeroParallax from '../components/invitation/HeroParallax.astro';
+import CoupleProfile from '../components/invitation/CoupleProfile.astro';
+import LoveStoryTimeline from '../components/invitation/LoveStoryTimeline.astro';
+import EventDetails from '../components/invitation/EventDetails.astro';
+import GallerySection from '../components/invitation/GallerySection.astro';
+import RsvpWishes from '../components/invitation/RsvpWishes.tsx';
+import SectionDock from '../components/invitation/SectionDock.astro';
+import MusicPlayer from '../components/invitation/MusicPlayer.tsx';
+import FooterBackdrop from '../components/invitation/FooterBackdrop.astro';
+import { loadInvitationData } from '../lib/data';
+import { formatIndonesianDate, sanitizeGuestName } from '../lib/format';
+
+const runtimeEnv = Astro.locals.runtime?.env as Record<string, unknown> | undefined;
+const { settings, chapters, photos, wishes, dbReady } = await loadInvitationData(runtimeEnv);
+
+const rawGuestName = sanitizeGuestName(Astro.url.searchParams.get('to'));
+const guestName = rawGuestName || 'Tamu Undangan';
+const coupleName = `${settings.brideName} & ${settings.groomName}`;
+const akadDateLabel = formatIndonesianDate(settings.akadDate);
+const resepsiDateLabel = formatIndonesianDate(settings.resepsiDate);
+const resepsi2DateLabel = settings.resepsi2Date ? formatIndonesianDate(settings.resepsi2Date) : '';
+const resepsi2Summary =
+  settings.resepsi2Date && settings.resepsi2Location
+    ? `, serta ${(settings.resepsi2Label || 'Ngunduh Mantu').toLowerCase()} ${resepsi2DateLabel} di ${settings.resepsi2Location}`
+    : '';
+const pageTitle = `${coupleName} - Undangan Pernikahan`;
+const pageDescription = `Undangan pernikahan ${coupleName}. Akad nikah ${akadDateLabel} di ${settings.akadLocation}, resepsi ${resepsiDateLabel} di ${settings.resepsiLocation}${resepsi2Summary}. Kami menantikan doa dan kehadiran Anda.`;
+const bgmUrl = settings.bgmUrl || '/assets/audio/bgm-terbuang-dalam-waktu.mp3';
+---
+
+<BaseLayout title={pageTitle} description={pageDescription} ogImage={settings.ogImageUrl}>
+  <Fragment slot="header">
+    <nav aria-label="Navigasi bagian undangan">
+      <ul>
+        <li><a href="#hero">Beranda</a></li>
+        <li><a href="#couple">Mempelai</a></li>
+        <li><a href="#love-story">Love Story</a></li>
+        <li><a href="#events">Acara</a></li>
+        <li><a href="#gallery">Galeri</a></li>
+        <li><a href="#gift">Amplop Digital</a></li>
+        <li><a href="#rsvp">RSVP</a></li>
+      </ul>
+    </nav>
+  </Fragment>
+
+  <GateCover
+    brideName={settings.brideName}
+    groomName={settings.groomName}
+    guestName={guestName}
+    dateLabel={akadDateLabel}
+    venue={settings.resepsiLocation}
+    heroPhotoUrl={settings.heroPhotoUrl}
+  />
+
+  <main id="content" class="invitation-shell">
+    <HeroParallax
+      brideName={settings.brideName}
+      groomName={settings.groomName}
+      heroPhotoUrl={settings.heroPhotoUrl}
+      dateLabel={akadDateLabel}
+      venue={settings.resepsiLocation}
+    />
+
+    <CoupleProfile
+      brideName={settings.brideName}
+      groomName={settings.groomName}
+      brideParents={settings.brideParents}
+      groomParents={settings.groomParents}
+      heroPhotoUrl={settings.heroPhotoUrl}
+      bridePhotoUrl={settings.bridePhotoUrl}
+      groomPhotoUrl={settings.groomPhotoUrl}
+    />
+
+    <LoveStoryTimeline chapters={chapters} />
+
+    <EventDetails
+      akadDate={settings.akadDate}
+      akadTime={settings.akadTime}
+      akadLocation={settings.akadLocation}
+      akadMapsUrl={settings.akadMapsUrl}
+      resepsiDate={settings.resepsiDate}
+      resepsiTime={settings.resepsiTime}
+      resepsiLocation={settings.resepsiLocation}
+      resepsiMapsUrl={settings.resepsiMapsUrl}
+      resepsi2Label={settings.resepsi2Label}
+      resepsi2Date={settings.resepsi2Date}
+      resepsi2Time={settings.resepsi2Time}
+      resepsi2Location={settings.resepsi2Location}
+      resepsi2MapsUrl={settings.resepsi2MapsUrl}
+      brideName={settings.brideName}
+      groomName={settings.groomName}
+    />
+
+    <div class="seam-bloom" aria-hidden="true">
+      <div class="seam-bloom__cluster seam-bloom__cluster--left">
+        <img
+          class="seam-bloom__leaf seam-bloom__leaf--outer"
+          src="/assets/ornaments/leaf-sage-branch.webp"
+          alt=""
+          width="46"
+          height="61"
+          loading="lazy"
+        />
+        <img
+          class="seam-bloom__leaf seam-bloom__leaf--inner"
+          src="/assets/ornaments/leaf-sage-branch.webp"
+          alt=""
+          width="64"
+          height="85"
+          loading="lazy"
+        />
+        <img
+          class="seam-bloom__main"
+          src="/assets/ornaments/hydrangea-cluster-blue.webp"
+          alt=""
+          width="96"
+          height="96"
+          loading="lazy"
+        />
+      </div>
+      <div class="seam-bloom__cluster seam-bloom__cluster--right">
+        <img
+          class="seam-bloom__leaf seam-bloom__leaf--outer"
+          src="/assets/ornaments/leaf-sage-branch.webp"
+          alt=""
+          width="46"
+          height="61"
+          loading="lazy"
+        />
+        <img
+          class="seam-bloom__leaf seam-bloom__leaf--inner"
+          src="/assets/ornaments/leaf-sage-branch.webp"
+          alt=""
+          width="64"
+          height="85"
+          loading="lazy"
+        />
+        <img
+          class="seam-bloom__main"
+          src="/assets/ornaments/hydrangea-cluster-blue.webp"
+          alt=""
+          width="96"
+          height="96"
+          loading="lazy"
+        />
+      </div>
+    </div>
+
+    <GallerySection
+      photos={photos}
+      bankName={settings.bankName}
+      bankAccount={settings.bankAccount}
+      bankHolder={settings.bankHolder}
+      qrisUrl={settings.qrisUrl}
+    />
+
+    <div class="rsvp-reveal" data-reveal>
+      <RsvpWishes
+        client:load
+        initialWishes={wishes}
+        brideName={settings.brideName}
+        groomName={settings.groomName}
+        defaultGuestName={rawGuestName}
+      />
+    </div>
+
+    <footer class="invite-footer">
+      <FooterBackdrop />
+      <div class="invite-footer__content">
+        <img
+          class="invite-footer__crest"
+          src="/assets/ornaments/gunungan-gold-line.webp"
+          alt=""
+          width="52"
+          height="70"
+          aria-hidden="true"
+          loading="lazy"
+        />
+        <p class="script">Terima Kasih</p>
+        <p class="invite-footer__names">
+          <span>{settings.brideName}</span> &amp; <span>{settings.groomName}</span>
+        </p>
+        <p class="invite-footer__meta">{akadDateLabel}</p>
+        <p class="invite-footer__credit">
+          Musik: <a
+            href="https://youtu.be/X-EK60rmcQs"
+            target="_blank"
+            rel="noopener noreferrer">Terbuang Dalam Waktu</a
+          > oleh Barasuara (cuplikan)
+        </p>
+      </div>
+    </footer>
+  </main>
+
+  <SectionDock />
+  <MusicPlayer client:load src={bgmUrl} title={`Musik latar ${coupleName}`} />
+
+  {!dbReady && (
+    <p class="sr-only" role="status">
+      Data undangan sedang ditampilkan dari data contoh karena database belum terhubung.
+    </p>
+  )}
+</BaseLayout>
+
+<script>
+  import { initInvitationMotion } from '../lib/motion';
+
+  initInvitationMotion();
+</script>
+
+<style>
+  .seam-bloom {
+    position: relative;
+    z-index: 5;
+    height: 0;
+    pointer-events: none;
+  }
+
+  .seam-bloom__cluster {
+    position: absolute;
+    top: 0;
+    width: 128px;
+    height: 0;
+  }
+
+  .seam-bloom__cluster--left {
+    left: 0;
+  }
+
+  .seam-bloom__cluster--right {
+    right: 0;
+    scale: -1 1;
+  }
+
+  .seam-bloom__leaf,
+  .seam-bloom__main {
+    position: absolute;
+    top: 0;
+    display: block;
+    height: auto;
+    filter: drop-shadow(0 10px 16px rgba(22, 32, 50, 0.15));
+  }
+
+  .seam-bloom__leaf {
+    opacity: 0.95;
+  }
+
+  .seam-bloom__leaf--outer {
+    left: 2px;
+    width: 46px;
+    translate: 0 -118%;
+    rotate: -20deg;
+    animation: seam-leaf-outer 5.6s ease-in-out -0.8s infinite;
+  }
+
+  .seam-bloom__leaf--inner {
+    left: 44px;
+    width: 64px;
+    translate: 0 -80%;
+    rotate: 18deg;
+    animation: seam-leaf-inner 6.2s ease-in-out -1.5s infinite;
+  }
+
+  .seam-bloom__main {
+    left: -14px;
+    width: 96px;
+    translate: 0 -54%;
+    animation: seam-bloom-sway 7s ease-in-out infinite;
+  }
+
+  @keyframes seam-bloom-sway {
+    0%,
+    100% {
+      rotate: -1.5deg;
+    }
+
+    50% {
+      rotate: 1.5deg;
+    }
+  }
+
+  @keyframes seam-leaf-inner {
+    0%,
+    100% {
+      rotate: 16.5deg;
+    }
+
+    50% {
+      rotate: 19.5deg;
+    }
+  }
+
+  @keyframes seam-leaf-outer {
+    0%,
+    100% {
+      rotate: -21.5deg;
+    }
+
+    50% {
+      rotate: -18.5deg;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .seam-bloom__main,
+    .seam-bloom__leaf {
+      animation: none;
+    }
+  }
+</style>

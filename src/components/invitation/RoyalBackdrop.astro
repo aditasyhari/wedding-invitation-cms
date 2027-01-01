@@ -1,0 +1,19 @@
+---
+type Props = {
+  class?: string;
+};
+
+const { class: className } = Astro.props;
+---
+
+<div class:list={['royal-bg', className]} aria-hidden="true">
+  <div class="royal-bg__base"></div>
+  <div class="royal-bg__parang"></div>
+  <div class="royal-bg__parang royal-bg__parang--band"></div>
+  <div class="royal-bg__floral royal-bg__floral--tl"></div>
+  <div class="royal-bg__floral royal-bg__floral--tr"></div>
+  <div class="royal-bg__floral royal-bg__floral--ml"></div>
+  <div class="royal-bg__floral royal-bg__floral--mr"></div>
+  <div class="royal-bg__glow"></div>
+  <div class="royal-bg__vignette"></div>
+</div>

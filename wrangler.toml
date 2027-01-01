@@ -1,0 +1,12 @@
+name = "wedding-invitation"
+compatibility_date = "2025-04-01"
+compatibility_flags = ["nodejs_compat"]
+pages_build_output_dir = "./dist"
+
+# Cloudflare Pages project settings.
+# Runtime secrets are configured in the Pages dashboard (Settings > Environment variables):
+# TURSO_DATABASE_URL, TURSO_AUTH_TOKEN, IMAGEKIT_PUBLIC_KEY, IMAGEKIT_PRIVATE_KEY,
+# IMAGEKIT_URL_ENDPOINT, ADMIN_EMAIL, ADMIN_PASSWORD, SESSION_SECRET
+#
+# For local development, copy .dev.vars.example to .dev.vars.
+# For `npx astro dev`, copy .env.example to .env.

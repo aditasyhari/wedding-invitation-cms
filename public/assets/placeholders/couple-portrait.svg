@@ -1,0 +1,94 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="800" height="1100" viewBox="0 0 800 1100" role="img" aria-labelledby="title desc">
+  <title id="title">Foto mempelai belum diunggah</title>
+  <desc id="desc">Bingkai netral bernuansa krem dan emas. Unggah foto mempelai melalui CMS admin untuk menggantinya.</desc>
+  <defs>
+    <linearGradient id="paper" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#FCF8EF"/>
+      <stop offset="0.58" stop-color="#F4EAD8"/>
+      <stop offset="1" stop-color="#E7D7B8"/>
+    </linearGradient>
+    <radialGradient id="halo" cx="0.5" cy="0.34" r="0.68">
+      <stop offset="0" stop-color="#FFFBF2" stop-opacity="0.95"/>
+      <stop offset="0.52" stop-color="#FBF2E0" stop-opacity="0.4"/>
+      <stop offset="1" stop-color="#FBF2E0" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="vignette" cx="0.5" cy="0.5" r="0.74">
+      <stop offset="0.58" stop-color="#9E8149" stop-opacity="0"/>
+      <stop offset="1" stop-color="#8C7040" stop-opacity="0.2"/>
+    </radialGradient>
+    <filter id="grain" x="0" y="0" width="100%" height="100%">
+      <feTurbulence type="fractalNoise" baseFrequency="0.85" numOctaves="2" stitchTiles="stitch"/>
+      <feColorMatrix type="saturate" values="0"/>
+      <feComponentTransfer>
+        <feFuncA type="linear" slope="0.55"/>
+      </feComponentTransfer>
+    </filter>
+  </defs>
+
+  <rect width="800" height="1100" fill="url(#paper)"/>
+  <rect width="800" height="1100" fill="url(#halo)"/>
+  <rect width="800" height="1100" fill="url(#vignette)"/>
+
+  <g fill="none" stroke="#B08A45" stroke-linecap="round" stroke-linejoin="round" opacity="0.34">
+    <path d="M-10 1076c86-8 150-42 196-104 34-46 52-100 54-162" stroke-width="2.2"/>
+    <path d="M810 1076c-86-8-150-42-196-104-34-46-52-100-54-162" stroke-width="2.2"/>
+    <path d="M58 1032c34-8 60-24 78-48M104 1000c30-4 52-16 68-36M144 956c26 0 46-10 60-28" stroke-width="1.6" opacity="0.8"/>
+    <path d="M742 1032c-34-8-60-24-78-48M696 1000c-30-4-52-16-68-36M656 956c-26 0-46-10-60-28" stroke-width="1.6" opacity="0.8"/>
+  </g>
+
+  <g fill="#B08A45" opacity="0.36">
+    <path d="M132 1012c-2-16 7-28 22-32 3 14-5 27-22 32Z"/>
+    <path d="M168 978c-4-15 3-27 17-32 4 13-3 26-17 32Z"/>
+    <path d="M196 938c-6-14-1-26 11-33 6 12 1 25-11 33Z"/>
+    <path d="M668 1012c2-16-7-28-22-32-3 14 5 27 22 32Z"/>
+    <path d="M632 978c4-15-3-27-17-32-4 13 3 26 17 32Z"/>
+    <path d="M604 938c6-14 1-26-11-33-6 12-1 25 11 33Z"/>
+  </g>
+
+  <g transform="translate(400 452)">
+    <circle r="126" fill="#FDF9F0" fill-opacity="0.82" stroke="#C5A059" stroke-width="2.2"/>
+    <circle r="112" fill="none" stroke="#C5A059" stroke-width="0.9" stroke-dasharray="2 7" opacity="0.85"/>
+    <g fill="#C5A059" opacity="0.9">
+      <ellipse cx="0" cy="-94" rx="3.2" ry="7"/>
+      <ellipse cx="0" cy="94" rx="3.2" ry="7"/>
+      <ellipse cx="-94" cy="0" rx="7" ry="3.2"/>
+      <ellipse cx="94" cy="0" rx="7" ry="3.2"/>
+    </g>
+    <text
+      x="0"
+      y="46"
+      text-anchor="middle"
+      font-family="Georgia, 'Times New Roman', serif"
+      font-style="italic"
+      font-size="152"
+      fill="#A9823D"
+    >&amp;</text>
+  </g>
+
+  <text
+    x="400"
+    y="636"
+    text-anchor="middle"
+    font-family="Georgia, 'Times New Roman', serif"
+    font-size="21"
+    letter-spacing="9"
+    fill="#8A6A2B"
+  >FOTO MEMPELAI</text>
+  <text
+    x="400"
+    y="672"
+    text-anchor="middle"
+    font-family="Georgia, 'Times New Roman', serif"
+    font-size="16"
+    letter-spacing="2.4"
+    fill="#A18A62"
+  >Silakan unggah melalui CMS admin</text>
+
+  <g stroke="#C5A059" fill="none" opacity="0.5">
+    <line x1="322" y1="604" x2="360" y2="604" stroke-width="1"/>
+    <line x1="440" y1="604" x2="478" y2="604" stroke-width="1"/>
+    <circle cx="400" cy="604" r="2.2" fill="#C5A059" stroke="none"/>
+  </g>
+
+  <rect width="800" height="1100" filter="url(#grain)" opacity="0.05"/>
+</svg>

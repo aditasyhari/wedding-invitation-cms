@@ -1,0 +1,1005 @@
+---
+import { firstName } from '../../lib/format';
+import { optimizedImageUrl } from '../../lib/imagekit';
+import RoyalBackdrop from './RoyalBackdrop.astro';
+
+type Props = {
+  brideName: string;
+  groomName: string;
+  guestName: string;
+  dateLabel: string;
+  venue: string;
+  heroPhotoUrl: string;
+};
+
+const { brideName, groomName, guestName, dateLabel, heroPhotoUrl } = Astro.props;
+const coverPhotoSrc = optimizedImageUrl(heroPhotoUrl, 'w-900,f-auto,q-85');
+const corners = ['tl', 'tr', 'bl', 'br'] as const;
+---
+
+<section id="gate-cover" class="gate-cover" aria-label="Sampul undangan pernikahan">
+  <div class="gate-stage">
+    <div class="gate-panel gate-panel--left" aria-hidden="true">
+      <RoyalBackdrop />
+    </div>
+
+    <div class="gate-panel gate-panel--right" aria-hidden="true">
+      <RoyalBackdrop />
+    </div>
+
+    <span class="gate-seam" data-gate-seam aria-hidden="true"></span>
+
+    <div class="gate-frame" aria-hidden="true">
+      {corners.map((corner) => (
+        <svg class={`gate-corner gate-corner--${corner}`} viewBox="0 0 150 150" fill="none">
+          <path
+            d="M1.5 66V22C1.5 11 11 1.5 22 1.5h44"
+            stroke="#C5A059"
+            stroke-width="1.5"
+          />
+          <path
+            d="M9 72V25c0-9 7-16 16-16h48"
+            stroke="#C5A059"
+            stroke-width="0.75"
+            opacity="0.58"
+          />
+          <g stroke="#E2C585" stroke-width="1.05" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M38 19c14 1 25 9 31 22" />
+            <path d="M19 38c1 14 9 25 22 31" />
+            <path d="M60 28c8 5 13 13 15 23" />
+            <path d="M28 60c5 8 13 13 23 15" />
+            <path d="M50 11c7 4 12 10 14 18" />
+            <path d="M11 50c4 7 10 12 18 14" />
+            <path d="M74 16c5 2 9 5 12 9" opacity="0.85" />
+            <path d="M16 74c2 5 5 9 9 12" opacity="0.85" />
+          </g>
+          <g fill="#C5A059">
+            <path d="M40 10c2-8 10-11 17-7-2 8-9 11-17 7Z" opacity="0.92" />
+            <path d="M56 18c7-6 15-6 19 2-6 6-14 6-19-2Z" opacity="0.8" />
+            <path d="M10 40c-8 2-11 10-7 17 8-2 11-9 7-17Z" opacity="0.92" />
+            <path d="M18 56c-6 7-6 15 2 19 6-6 6-14-2-19Z" opacity="0.8" />
+            <path d="M74 34c6 3 10 9 11 16-6-3-10-9-11-16Z" opacity="0.76" />
+            <path d="M34 74c3 6 9 10 16 11-3-6-9-10-16-11Z" opacity="0.76" />
+            <path d="M64 10c5-5 12-6 17-2-4 5-11 7-17 2Z" opacity="0.68" />
+            <path d="M10 64c-5 5-6 12-2 17 5-4 7-11 2-17Z" opacity="0.68" />
+          </g>
+          <g transform="translate(31 31)">
+            <circle r="6.6" stroke="#E2C585" stroke-width="0.9" />
+            <g fill="#E2C585">
+              <ellipse cx="0" cy="-11" rx="2" ry="5.6" />
+              <ellipse cx="0" cy="-11" rx="2" ry="5.6" transform="rotate(45)" />
+              <ellipse cx="0" cy="-11" rx="2" ry="5.6" transform="rotate(90)" />
+              <ellipse cx="0" cy="-11" rx="2" ry="5.6" transform="rotate(135)" />
+              <ellipse cx="0" cy="-11" rx="2" ry="5.6" transform="rotate(180)" />
+              <ellipse cx="0" cy="-11" rx="2" ry="5.6" transform="rotate(225)" />
+              <ellipse cx="0" cy="-11" rx="2" ry="5.6" transform="rotate(270)" />
+              <ellipse cx="0" cy="-11" rx="2" ry="5.6" transform="rotate(315)" />
+            </g>
+            <circle r="1.8" fill="#A9823D" />
+            <circle r="6.6" fill="none" stroke="#E2C585" stroke-width="0.55" opacity="0.8" />
+          </g>
+          <g fill="#E2C585">
+            <circle cx="50" cy="7.4" r="1.5" opacity="0.9" />
+            <circle cx="7.4" cy="50" r="1.5" opacity="0.9" />
+            <circle cx="66" cy="30" r="1.3" opacity="0.8" />
+            <circle cx="30" cy="66" r="1.3" opacity="0.8" />
+          </g>
+          <rect
+            x="4.4"
+            y="4.4"
+            width="4.8"
+            height="4.8"
+            transform="rotate(45 6.8 6.8)"
+            fill="#E2C585"
+            opacity="0.95"
+          />
+        </svg>
+      ))}
+    </div>
+
+    <div class="gate-floral gate-floral--left" aria-hidden="true">
+      <img
+        class="gate-floral__leaf"
+        src="/assets/ornaments/leaf-sage-branch.webp"
+        alt=""
+        width="160"
+        height="210"
+        data-ambient-sway
+      />
+      <img
+        class="gate-floral__bloom"
+        src="/assets/ornaments/hydrangea-cluster-blue.webp"
+        alt=""
+        width="220"
+        height="220"
+        data-ambient-float
+      />
+    </div>
+
+    <div class="gate-floral gate-floral--right" aria-hidden="true">
+      <img
+        class="gate-floral__leaf"
+        src="/assets/ornaments/leaf-sage-branch.webp"
+        alt=""
+        width="160"
+        height="210"
+        data-ambient-sway
+      />
+      <img
+        class="gate-floral__bloom"
+        src="/assets/ornaments/hydrangea-cluster-blue.webp"
+        alt=""
+        width="220"
+        height="220"
+        data-ambient-float
+      />
+    </div>
+
+    <div class="gate-cover__content">
+      <header class="gate-header">
+        <span class="gate-crest">
+          <span class="gate-crest__bloom" aria-hidden="true"></span>
+          <img
+            id="gate-gunungan"
+            class="gate-gunungan"
+            src="/assets/ornaments/gunungan-gold-line.webp"
+            alt=""
+            width="160"
+            height="213"
+            fetchpriority="high"
+          />
+        </span>
+        <p class="gate-script">The Wedding Of</p>
+        <p class="gate-names">
+          <span>{firstName(brideName)}</span>
+          <span class="gate-names__amp" aria-hidden="true">&amp;</span>
+          <span>{firstName(groomName)}</span>
+        </p>
+      </header>
+
+      <div class="gate-arch-wrap">
+        <div class="gate-arch-shell">
+          <div class="gate-arch-photo">
+            <img
+              class="gate-portrait"
+              src={coverPhotoSrc}
+              alt={`Foto ${firstName(brideName)} dan ${firstName(groomName)}`}
+              width="600"
+              height="820"
+              fetchpriority="high"
+            />
+          </div>
+          <img
+            class="gate-arch-ornament"
+            src="/assets/ornaments/arch-frame-gold.webp"
+            alt=""
+            width="832"
+            height="1248"
+            aria-hidden="true"
+            decoding="async"
+          />
+        </div>
+        <p class="gate-date">
+          <span class="gate-date__rule" aria-hidden="true"></span>
+          {dateLabel}
+          <span class="gate-date__rule" aria-hidden="true"></span>
+        </p>
+      </div>
+
+      <div class="gate-bottom">
+        <div class="gate-guest-block">
+          <p class="gate-guest-label">Kepada Yth.</p>
+          <p class="gate-guest">{guestName}</p>
+          <img
+            class="gate-divider"
+            src="/assets/ornaments/divider-floral-gold.webp"
+            alt=""
+            width="240"
+            height="48"
+            aria-hidden="true"
+          />
+        </div>
+
+        <button
+          id="open-invitation"
+          class="gate-cta"
+          type="button"
+          aria-label="Buka undangan digital"
+          aria-expanded="false"
+        >
+          <span class="gate-cta__seal" aria-hidden="true">
+            <span class="gate-cta__halo"></span>
+            <img
+              src="/assets/ornaments/wax-seal-gold.webp"
+              alt=""
+              width="80"
+              height="80"
+              loading="eager"
+            />
+          </span>
+          <span class="gate-cta__pill">
+            <span class="gate-cta__shimmer" aria-hidden="true"></span>
+            <span class="gate-cta__text">Buka Undangan</span>
+          </span>
+        </button>
+      </div>
+    </div>
+
+    <span class="gate-sheen" aria-hidden="true"></span>
+  </div>
+
+  <noscript>
+    <style>
+      #gate-cover {
+        display: none !important;
+      }
+      html.invitation-locked,
+      html.invitation-locked body {
+        overflow: auto !important;
+        height: auto !important;
+      }
+    </style>
+  </noscript>
+</section>
+
+<style>
+  .gate-cover {
+    position: fixed;
+    inset: 0;
+    z-index: 200;
+    display: grid;
+    place-items: center;
+    overflow: hidden;
+    background: transparent;
+  }
+
+  .gate-stage {
+    position: relative;
+    width: 100%;
+    max-width: var(--shell-width);
+    height: 100dvh;
+    overflow: hidden;
+    background: transparent;
+    box-shadow: 0 0 90px rgba(0, 0, 0, 0.78);
+    isolation: isolate;
+    perspective: 1200px;
+  }
+
+  .gate-panel {
+    position: absolute;
+    inset: 0;
+    overflow: hidden;
+    will-change: transform;
+    z-index: 0;
+    backface-visibility: hidden;
+  }
+
+  .gate-panel--left {
+    clip-path: inset(0 50% 0 0);
+    transform-origin: left center;
+  }
+
+  .gate-panel--right {
+    clip-path: inset(0 0 0 50%);
+    transform-origin: right center;
+  }
+
+  .gate-seam {
+    position: absolute;
+    top: 0;
+    right: 0;
+    bottom: 0;
+    left: 0;
+    z-index: 1;
+    width: clamp(3px, 1.5vw, 11px);
+    margin-inline: auto;
+    background: linear-gradient(
+      180deg,
+      rgba(226, 197, 133, 0) 0%,
+      rgba(226, 197, 133, 0.5) 16%,
+      rgba(255, 248, 226, 0.95) 50%,
+      rgba(226, 197, 133, 0.5) 84%,
+      rgba(226, 197, 133, 0) 100%
+    );
+    box-shadow:
+      0 0 26px rgba(226, 197, 133, 0.5),
+      0 0 72px rgba(226, 197, 133, 0.24);
+    opacity: 0;
+    pointer-events: none;
+  }
+
+  .gate-sheen {
+    position: absolute;
+    inset: 0;
+    z-index: 6;
+    background: linear-gradient(
+      104deg,
+      transparent 34%,
+      rgba(255, 247, 228, 0.13) 46%,
+      rgba(255, 250, 236, 0.28) 50%,
+      rgba(255, 247, 228, 0.13) 54%,
+      transparent 66%
+    );
+    transform: translateX(-125%);
+    opacity: 0;
+    pointer-events: none;
+  }
+
+  .gate-frame {
+    position: absolute;
+    inset: 0;
+    z-index: 2;
+    pointer-events: none;
+  }
+
+  .gate-corner {
+    position: absolute;
+    width: clamp(62px, 17vw, 86px);
+    height: auto;
+  }
+
+  .gate-corner--tl {
+    top: 9px;
+    left: 9px;
+  }
+
+  .gate-corner--tr {
+    top: 9px;
+    right: 9px;
+    transform: scaleX(-1);
+  }
+
+  .gate-corner--bl {
+    bottom: 9px;
+    left: 9px;
+    transform: scaleY(-1);
+  }
+
+  .gate-corner--br {
+    right: 9px;
+    bottom: 9px;
+    transform: scale(-1, -1);
+  }
+
+  .gate-floral {
+    position: absolute;
+    bottom: -20px;
+    z-index: 3;
+    width: clamp(118px, 33vw, 152px);
+    height: clamp(118px, 33vw, 152px);
+    pointer-events: none;
+  }
+
+  .gate-floral--left {
+    left: -24px;
+  }
+
+  .gate-floral--right {
+    right: -24px;
+    transform: scaleX(-1);
+  }
+
+  .gate-floral__leaf {
+    position: absolute;
+    bottom: 26px;
+    left: 4px;
+    width: 66%;
+    height: auto;
+    opacity: 0.82;
+    rotate: -14deg;
+    filter: drop-shadow(0 8px 14px rgba(5, 10, 18, 0.4));
+  }
+
+  .gate-floral__bloom {
+    position: absolute;
+    bottom: 0;
+    left: 0;
+    width: 94%;
+    height: auto;
+    filter: drop-shadow(0 10px 18px rgba(5, 10, 18, 0.5));
+  }
+
+  .gate-cover__content {
+    position: relative;
+    z-index: 4;
+    display: grid;
+    grid-template-rows: auto minmax(0, 1fr) auto;
+    width: 100%;
+    height: 100%;
+    padding: clamp(20px, 3.4dvh, 32px) clamp(22px, 6vw, 30px) clamp(16px, 3dvh, 28px);
+    text-align: center;
+    color: var(--cream);
+  }
+
+  .gate-header {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+  }
+
+  .gate-crest {
+    position: relative;
+    display: grid;
+    place-items: center;
+    margin-top: -6px;
+  }
+
+  .gate-crest__bloom {
+    position: absolute;
+    width: 210%;
+    aspect-ratio: 1;
+    border-radius: 999px;
+    background: radial-gradient(
+      circle,
+      rgba(255, 245, 218, 0.6) 0%,
+      rgba(226, 197, 133, 0.26) 42%,
+      rgba(226, 197, 133, 0) 72%
+    );
+    opacity: 0;
+    pointer-events: none;
+  }
+
+  .gate-crest::before {
+    content: "";
+    position: absolute;
+    width: 128%;
+    aspect-ratio: 1;
+    border-radius: 999px;
+    background: radial-gradient(circle, rgba(226, 197, 133, 0.24) 0%, rgba(226, 197, 133, 0) 68%);
+    animation: crest-breathe 5.5s ease-in-out 1.4s infinite;
+  }
+
+  .gate-gunungan {
+    position: relative;
+    width: clamp(54px, 13dvh, 78px);
+    height: auto;
+    opacity: 1;
+    filter: drop-shadow(0 0 16px rgba(226, 197, 133, 0.5)) brightness(1.16) saturate(1.14);
+  }
+
+  .gate-script {
+    margin-top: 2px;
+    padding-inline: 6px;
+    font-family: var(--font-script);
+    font-size: clamp(2.05rem, 9vw, 2.8rem);
+    line-height: 1.05;
+    background: linear-gradient(180deg, #f4e3b4 0%, #d9bb7c 46%, #b58c47 100%);
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+    filter: drop-shadow(0 3px 14px rgba(197, 160, 89, 0.28));
+  }
+
+  .gate-names {
+    display: inline-flex;
+    align-items: baseline;
+    justify-content: center;
+    gap: 10px;
+    margin-top: 1px;
+    font-family: var(--font-display);
+    font-size: clamp(0.92rem, 3.8vw, 1.12rem);
+    font-weight: 600;
+    letter-spacing: 0.22em;
+    text-transform: uppercase;
+    color: rgba(249, 246, 240, 0.9);
+  }
+
+  .gate-names__amp {
+    font-family: var(--font-script);
+    font-size: 1.32em;
+    line-height: 1;
+    letter-spacing: 0;
+    text-transform: none;
+    color: var(--gold-light);
+    margin-inline: 1px;
+  }
+
+  .gate-arch-wrap {
+    display: grid;
+    grid-template-rows: minmax(0, 1fr) auto;
+    justify-items: center;
+    align-items: center;
+    min-height: 0;
+    padding-top: clamp(4px, 1.2dvh, 12px);
+  }
+
+  .gate-arch-shell {
+    position: relative;
+    height: 100%;
+    max-height: 42dvh;
+    aspect-ratio: 832 / 1248;
+    filter: drop-shadow(0 22px 40px rgba(4, 9, 17, 0.55));
+  }
+
+  .gate-arch-photo {
+    position: absolute;
+    inset: 5.4% 8% 4.4% 8%;
+    overflow: hidden;
+    border-radius: 999px 999px 4px 4px;
+    border: 0;
+    background: radial-gradient(circle at 50% 32%, #fcf7ec 0%, #efe2c8 62%, #dcc9a4 100%);
+  }
+
+  .gate-portrait {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    object-position: center 18%;
+    animation: portrait-breathe 16s ease-in-out 1.9s infinite;
+    will-change: transform;
+  }
+
+  .gate-arch-ornament {
+    position: absolute;
+    inset: 0;
+    z-index: 2;
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+    pointer-events: none;
+  }
+
+  .gate-date {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    margin-top: clamp(6px, 1.2dvh, 12px);
+    font-size: 0.64rem;
+    font-weight: 600;
+    letter-spacing: 0.22em;
+    text-transform: uppercase;
+    color: #d9c6a0;
+  }
+
+  .gate-date__rule {
+    width: 18px;
+    height: 1px;
+    background: linear-gradient(90deg, transparent, rgba(197, 160, 89, 0.8));
+  }
+
+  .gate-date__rule:last-child {
+    transform: scaleX(-1);
+  }
+
+  .gate-bottom {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    width: 100%;
+    padding-top: clamp(4px, 1.4dvh, 12px);
+  }
+
+  .gate-guest-block {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    width: min(100%, 286px);
+  }
+
+  .gate-guest-label {
+    font-family: var(--font-display);
+    font-size: 0.98rem;
+    font-weight: 500;
+    line-height: 1.25;
+    letter-spacing: 0.05em;
+    color: rgba(249, 246, 240, 0.86);
+  }
+
+  .gate-guest {
+    margin-top: 1px;
+    font-family: var(--font-display);
+    font-size: clamp(1.35rem, 5.6vw, 1.75rem);
+    font-weight: 600;
+    line-height: 1.18;
+    color: var(--cream);
+    text-wrap: balance;
+  }
+
+  .gate-divider {
+    width: min(198px, 68%);
+    height: 22px;
+    margin-top: 2px;
+    object-fit: cover;
+    object-position: center;
+    opacity: 0.82;
+  }
+
+  .gate-cta {
+    position: relative;
+    display: inline-flex;
+    flex-direction: column;
+    align-items: center;
+    margin-top: 6px;
+    padding: 4px 8px;
+    background: transparent;
+    border: 0;
+  }
+
+  .gate-cta__seal {
+    position: relative;
+    z-index: 2;
+    display: grid;
+    place-items: center;
+    width: 62px;
+    height: 62px;
+    margin-bottom: -15px;
+  }
+
+  .gate-cta__halo {
+    position: absolute;
+    inset: -5px;
+    border-radius: 999px;
+    border: 1px solid rgba(226, 197, 133, 0.5);
+    animation: seal-halo 3.4s ease-in-out 2.2s infinite;
+  }
+
+  .gate-cta__seal img {
+    position: relative;
+    width: 60px;
+    height: 60px;
+    object-fit: contain;
+    filter: drop-shadow(0 6px 14px rgba(0, 0, 0, 0.45));
+    transition: transform 0.25s ease;
+  }
+
+  .gate-cta__pill {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 182px;
+    min-height: 44px;
+    padding: 13px 30px 11px;
+    overflow: hidden;
+    border-radius: 999px;
+    border: 0;
+    background: linear-gradient(180deg, #fdfaf3 0%, #f3e8d3 100%);
+    box-shadow:
+      0 12px 28px rgba(4, 9, 17, 0.5),
+      inset 0 1px 0 rgba(255, 255, 255, 0.85);
+    transition: transform 0.25s ease, box-shadow 0.25s ease;
+  }
+
+  .gate-cta__shimmer {
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(110deg, transparent 28%, rgba(255, 255, 255, 0.7) 50%, transparent 72%);
+    transform: translateX(-130%);
+    animation: cta-shimmer 5s ease-in-out 2.8s infinite;
+  }
+
+  .gate-cta__text {
+    position: relative;
+    z-index: 1;
+    font-family: var(--font-display);
+    font-size: 1.03rem;
+    font-weight: 700;
+    letter-spacing: 0.05em;
+    color: var(--navy);
+  }
+
+  .gate-cta:hover .gate-cta__pill {
+    transform: translateY(-2px);
+    box-shadow:
+      0 16px 32px rgba(4, 9, 17, 0.58),
+      inset 0 1px 0 rgba(255, 255, 255, 0.85);
+  }
+
+  .gate-cta:hover .gate-cta__seal img {
+    transform: scale(1.05);
+  }
+
+  .gate-cta:active .gate-cta__pill {
+    transform: translateY(0);
+  }
+
+  .gate-cta:focus-visible {
+    outline: 2px solid var(--gold-light);
+    outline-offset: 4px;
+    border-radius: 16px;
+  }
+
+  @keyframes corner-in {
+    from {
+      opacity: 0;
+    }
+    to {
+      opacity: 1;
+    }
+  }
+
+  @keyframes corner-draw {
+    from {
+      stroke-dashoffset: 190;
+    }
+    to {
+      stroke-dashoffset: 0;
+    }
+  }
+
+  @keyframes crest-in {
+    from {
+      opacity: 0;
+      transform: translateY(14px) scale(0.9);
+    }
+    to {
+      opacity: 1;
+      transform: translateY(0) scale(1);
+    }
+  }
+
+  @keyframes bloom-once {
+    0% {
+      opacity: 0;
+      transform: scale(0.4);
+    }
+    35% {
+      opacity: 0.9;
+    }
+    100% {
+      opacity: 0;
+      transform: scale(1.7);
+    }
+  }
+
+  @keyframes rise-in {
+    from {
+      opacity: 0;
+      transform: translateY(12px);
+    }
+    to {
+      opacity: 1;
+      transform: translateY(0);
+    }
+  }
+
+  @keyframes arch-in {
+    from {
+      opacity: 0;
+      transform: scale(0.955);
+    }
+    to {
+      opacity: 1;
+      transform: scale(1);
+    }
+  }
+
+  @keyframes curtain-lift {
+    from {
+      transform: translateY(0);
+    }
+    to {
+      transform: translateY(-101%);
+    }
+  }
+
+  @keyframes rule-grow {
+    from {
+      scale: 0 1;
+    }
+    to {
+      scale: 1 1;
+    }
+  }
+
+  @keyframes seal-stamp {
+    0% {
+      opacity: 0;
+      transform: scale(1.45) rotate(-6deg);
+    }
+    55% {
+      opacity: 1;
+      transform: scale(0.94) rotate(1.5deg);
+    }
+    100% {
+      opacity: 1;
+      transform: scale(1) rotate(0deg);
+    }
+  }
+
+  @keyframes sheen-pass {
+    0% {
+      opacity: 0;
+      transform: translateX(-125%);
+    }
+    22% {
+      opacity: 1;
+    }
+    100% {
+      opacity: 0;
+      transform: translateX(125%);
+    }
+  }
+
+  @keyframes crest-breathe {
+    0%,
+    100% {
+      opacity: 0.55;
+      transform: scale(0.94);
+    }
+    50% {
+      opacity: 1;
+      transform: scale(1.06);
+    }
+  }
+
+  @keyframes portrait-breathe {
+    0%,
+    100% {
+      transform: scale(1);
+    }
+    50% {
+      transform: scale(1.035);
+    }
+  }
+
+  @keyframes seal-halo {
+    0%,
+    100% {
+      transform: scale(0.96);
+      opacity: 0.35;
+    }
+    50% {
+      transform: scale(1.1);
+      opacity: 0.8;
+    }
+  }
+
+  @keyframes cta-shimmer {
+    0%,
+    58%,
+    100% {
+      transform: translateX(-130%);
+    }
+    80% {
+      transform: translateX(130%);
+    }
+  }
+
+  @media (max-height: 720px) {
+    .gate-cover__content {
+      padding-block: 16px 14px;
+    }
+
+    .gate-gunungan {
+      width: clamp(44px, 10.5dvh, 60px);
+    }
+
+    .gate-script {
+      font-size: clamp(1.85rem, 8.4vw, 2.35rem);
+    }
+
+    .gate-cta__seal {
+      width: 54px;
+      height: 54px;
+      margin-bottom: -13px;
+    }
+
+    .gate-cta__seal img {
+      width: 52px;
+      height: 52px;
+    }
+
+    .gate-floral {
+      width: 112px;
+      height: 112px;
+      bottom: -22px;
+    }
+  }
+
+  @media (max-height: 620px) {
+    .gate-guest-label {
+      font-size: 0.88rem;
+    }
+
+    .gate-guest {
+      font-size: 1.18rem;
+    }
+
+    .gate-divider {
+      display: none;
+    }
+
+    .gate-date {
+      margin-top: 6px;
+    }
+
+    .gate-arch-shell {
+      max-height: 38dvh;
+    }
+
+    .gate-floral {
+      width: 96px;
+      height: 96px;
+    }
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    .gate-corner {
+      opacity: 0;
+      animation: corner-in 1.1s cubic-bezier(0.22, 1, 0.36, 1) 0.08s forwards;
+    }
+
+    .gate-corner > path:first-of-type {
+      stroke-dasharray: 190;
+      stroke-dashoffset: 190;
+      animation: corner-draw 1.5s cubic-bezier(0.65, 0, 0.35, 1) 0.4s forwards;
+    }
+
+    .gate-crest {
+      opacity: 0;
+      animation: crest-in 1.05s cubic-bezier(0.22, 1, 0.36, 1) 0.16s forwards;
+    }
+
+    .gate-crest__bloom {
+      animation: bloom-once 2.4s ease-out 0.5s forwards;
+    }
+
+    .gate-script {
+      opacity: 0;
+      animation: rise-in 0.95s cubic-bezier(0.22, 1, 0.36, 1) 0.42s forwards;
+    }
+
+    .gate-names {
+      opacity: 0;
+      animation: rise-in 0.95s cubic-bezier(0.22, 1, 0.36, 1) 0.56s forwards;
+    }
+
+    .gate-arch-wrap {
+      opacity: 0;
+      animation: arch-in 1.25s cubic-bezier(0.22, 1, 0.36, 1) 0.5s forwards;
+    }
+
+    .gate-arch-photo::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      z-index: 1;
+      background: linear-gradient(180deg, #faf1de 0%, #ecddbe 52%, #d6c09b 100%);
+      box-shadow: 0 12px 26px rgba(15, 24, 38, 0.32);
+      animation: curtain-lift 1.3s cubic-bezier(0.65, 0, 0.35, 1) 0.72s forwards;
+    }
+
+    .gate-date {
+      opacity: 0;
+      animation: rise-in 0.8s cubic-bezier(0.22, 1, 0.36, 1) 0.95s forwards;
+    }
+
+    .gate-date__rule {
+      transform-origin: center;
+      animation: rule-grow 0.9s cubic-bezier(0.22, 1, 0.36, 1) 1s both;
+    }
+
+    .gate-guest-block {
+      opacity: 0;
+      animation: rise-in 0.85s cubic-bezier(0.22, 1, 0.36, 1) 1.06s forwards;
+    }
+
+    .gate-cta__seal {
+      opacity: 0;
+      animation: seal-stamp 0.75s cubic-bezier(0.34, 1.56, 0.64, 1) 1.3s forwards;
+    }
+
+    .gate-cta__pill {
+      opacity: 0;
+      animation: rise-in 0.8s cubic-bezier(0.22, 1, 0.36, 1) 1.44s forwards;
+    }
+
+    .gate-sheen {
+      animation: sheen-pass 1.5s cubic-bezier(0.4, 0, 0.2, 1) 1.7s forwards;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .gate-crest::before,
+    .gate-portrait,
+    .gate-cta__halo,
+    .gate-cta__shimmer {
+      animation: none !important;
+    }
+
+    .gate-crest__bloom {
+      display: none;
+    }
+  }
+</style>

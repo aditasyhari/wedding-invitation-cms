@@ -1,0 +1,14 @@
+# Cloudflare local runtime variables (used by `wrangler pages dev` and the Astro dev platform proxy).
+# Copy this file to `.dev.vars` and fill in real values. Never commit `.dev.vars`.
+
+TURSO_DATABASE_URL=libsql://your-database-name.turso.io
+TURSO_AUTH_TOKEN=your-turso-auth-token
+
+IMAGEKIT_PUBLIC_KEY=public_your_imagekit_public_key
+IMAGEKIT_PRIVATE_KEY=private_your_imagekit_private_key
+IMAGEKIT_URL_ENDPOINT=https://ik.imagekit.io/your_imagekit_id
+
+ADMIN_EMAIL=admin@example.com
+ADMIN_PASSWORD=change-this-to-a-long-password
+
+SESSION_SECRET=replace-with-a-random-64-character-secret
