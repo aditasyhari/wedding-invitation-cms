@@ -1,10 +1,18 @@
 name = "wedding-invitation"
+main = "./dist/_worker.js/index.js"
 compatibility_date = "2025-04-01"
 compatibility_flags = ["nodejs_compat"]
-pages_build_output_dir = "./dist"
+# Keep runtime variables and secrets added in the Cloudflare dashboard on every deploy.
+keep_vars = true
 
-# Cloudflare Pages project settings.
-# Runtime secrets are configured in the Pages dashboard (Settings > Environment variables):
+[assets]
+directory = "./dist"
+binding = "ASSETS"
+
+# Cloudflare Workers Builds settings.
+# Build command: npm run build
+# Deploy command: npx wrangler deploy
+# Runtime secrets are configured in the Worker dashboard (Settings > Variables and Secrets):
 # TURSO_DATABASE_URL, TURSO_AUTH_TOKEN, IMAGEKIT_PUBLIC_KEY, IMAGEKIT_PRIVATE_KEY,
 # IMAGEKIT_URL_ENDPOINT, ADMIN_EMAIL, ADMIN_PASSWORD, SESSION_SECRET
 #

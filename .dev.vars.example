@@ -1,4 +1,4 @@
-# Cloudflare local runtime variables (used by `wrangler pages dev` and the Astro dev platform proxy).
+# Cloudflare local runtime variables (used by `wrangler dev` and the Astro dev platform proxy).
 # Copy this file to `.dev.vars` and fill in real values. Never commit `.dev.vars`.
 
 TURSO_DATABASE_URL=libsql://your-database-name.turso.io

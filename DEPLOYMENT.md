@@ -1,20 +1,30 @@
 # Deployment Runbook
 
-Panduan deploy undangan pernikahan (Astro SSR + Cloudflare Pages + Turso + ImageKit).
+Panduan deploy undangan pernikahan (Astro SSR + Cloudflare Workers + Turso + ImageKit).
 
 ## Arsitektur produksi
 
-- **Hosting:** Cloudflare Pages (fungsi SSR dari adapter `@astrojs/cloudflare`, output `dist/` berisi `_worker.js`, `_routes.json`, dan aset statis).
+- **Hosting:** Cloudflare Workers dengan static assets (adapter `@astrojs/cloudflare`). Hasil build ada di `dist/`: `_worker.js/` sebagai entry Worker, sisanya aset statis yang disajikan langsung dari CDN.
+- **CI/CD:** Cloudflare Workers Builds yang terhubung ke repository GitHub. Setiap push ke `main` otomatis build dan deploy.
 - **Database:** Turso (libSQL) lewat driver HTTP `@libsql/client/web`, aman untuk runtime Workers.
 - **Media upload CMS:** ImageKit (upload langsung dari browser memakai signature dari server, hapus file lewat API server).
-- **Aset statis:** foto, ornamen, dan BGM ada di `public/` dan ikut ter-deploy ke CDN Cloudflare.
+- **Aset statis:** foto, ornamen, dan BGM ada di `public/` dan ikut ter-deploy ke aset Workers.
 - **Repository:** `git@github.com:aditasyhari/wedding-invitation-cms.git`, branch utama `main`.
+
+Konfigurasi Workers ada di `wrangler.toml`:
+
+- `main = "./dist/_worker.js/index.js"`
+- `assets` dengan `directory = "./dist"` dan `binding = "ASSETS"`
+- `compatibility_flags = ["nodejs_compat"]`
+- `keep_vars = true` agar variabel dan secret runtime dari dashboard tetap dipertahankan setiap deploy
+
+`public/.assetsignore` mengecualikan `_worker.js`, `_routes.json`, dan `_redirects` agar file internal Worker tidak ikut terunggah sebagai aset statis.
 
 ## 1. Persiapan sekali saja
 
-### a. Kredensial environment
+### a. Kredensial runtime
 
-Siapkan 8 variabel berikut untuk environment **Production** di Cloudflare Pages:
+Siapkan 8 variabel berikut:
 
 | Variabel | Sifat | Catatan |
 | --- | --- | --- |
@@ -34,6 +44,11 @@ Penting:
 - Mengganti `SESSION_SECRET` akan membuat semua sesi admin yang aktif logout.
 - File `.env`, `.dev.vars`, `.wrangler`, `dist`, dan `node_modules` sudah masuk `.gitignore`, jadi tidak ikut ter-push.
 
+Penting membedakan dua tempat pengaturan variabel di Cloudflare:
+
+- **Build variables and secrets** (layar Deploy / Settings > Build): hanya tersedia saat build, deploy, dan preview di CI. Dipakai untuk hal seperti `NODE_VERSION`. Bukan untuk kredensial aplikasi.
+- **Runtime variables and secrets** (Worker > Settings > Variables and Secrets): inilah yang dibaca aplikasi saat melayani request (`Astro.locals.runtime.env`). Semua 8 kredensial aplikasi harus diisi di sini, bukan di build variables.
+
 ### b. Database Turso
 
 Database live saat ini sudah berisi skema (migrasi `0000` sampai `0002`), 17 foto galeri, 3 bab love story, dan pengaturan undangan. Tidak perlu langkah tambahan untuk database yang sudah ada.
@@ -45,7 +60,7 @@ Jika nanti membuat database baru dari nol:
    - `0000_hesitant_doctor_spectrum.sql`
    - `0001_neat_switch.sql`
    - `0002_noisy_iceman.sql`
-   
+
    Contoh: `turso db shell <nama-db> < drizzle/0000_hesitant_doctor_spectrum.sql`, lalu file berikutnya.
 3. Data awal (settings, love story, galeri, ucapan) akan otomatis diisi oleh `ensureSeeded()` saat request pertama.
 
@@ -53,50 +68,60 @@ Jika nanti membuat database baru dari nol:
 
 Tidak ada perubahan wajib. Pastikan `IMAGEKIT_URL_ENDPOINT` sama dengan URL endpoint ImageKit yang dipakai. Upload gambar dari browser akan memakai domain produksi secara otomatis.
 
-## 2. Deploy utama: Cloudflare Pages + GitHub (disarankan)
+## 2. Deploy utama: Cloudflare Workers Builds + GitHub (disarankan)
 
-Cara ini membuat setiap `git push origin main` otomatis ter-deploy, dan mendukung preview per branch/PR.
-
-1. Buka dashboard Cloudflare, masuk ke **Workers & Pages**, pilih **Create**, lalu **Pages**, lalu **Connect to Git**.
+1. Di dashboard Cloudflare, buka **Workers & Pages**, pilih **Create**, lalu **Import a repository** (Connect to Git).
 2. Hubungkan akun GitHub dan pilih repository `aditasyhari/wedding-invitation-cms`.
 3. Isi pengaturan project:
-   - **Project name:** `wedding-invitation` (menentukan alamat `<project>.pages.dev`, boleh diganti).
+   - **Project name / Worker name:** `wedding-invitation` (harus sama dengan `name` di `wrangler.toml`; jika berbeda, ubah salah satunya).
    - **Production branch:** `main`.
-   - **Framework preset:** Astro.
-   - **Build command:** `npm run build` (menjalankan `astro check && astro build`, jadi error tipe akan membatalkan deploy).
-   - **Build output directory:** `dist`.
+   - **Build command:** `npm run build` (menjalankan `astro check && astro build`, jadi error tipe membatalkan deploy).
+   - **Deploy command:** `npx wrangler deploy`.
    - **Root directory:** `/`.
-4. Tambahkan environment variable build `NODE_VERSION=22` (sesuai Node lokal).
-5. Di **Settings > Variables and Secrets**, tambahkan 8 variabel dari tabel di atas untuk environment **Production**. Tandai sebagai **Secret** untuk `TURSO_AUTH_TOKEN`, `IMAGEKIT_PRIVATE_KEY`, `ADMIN_PASSWORD`, `SESSION_SECRET`, dan sebaiknya `TURSO_DATABASE_URL` serta `ADMIN_EMAIL`.
-6. Pastikan konfigurasi Functions sudah memakai `compatibility_date = 2025-04-01` dan flag `nodejs_compat`. Nilai ini sudah ada di `wrangler.toml` (`pages_build_output_dir = "./dist"`), sehingga biasanya terbaca otomatis saat build. Jika dashboard tidak membacanya, isi manual di **Settings > Functions**.
-7. Klik **Save and Deploy** dan tunggu build selesai.
-8. (Opsional) Tambahkan domain kustom di **Settings > Custom domains**, lalu arahkan DNS ke `<project>.pages.dev`. HTTPS aktif otomatis.
+4. Pada bagian **API token** di layar Deploy:
+   - Pilih **Create new token** (opsi bawaan). Cloudflare otomatis membuat token internal untuk Workers Builds mem-deploy Worker Anda.
+   - **API token name:** isi bebas, misalnya `wedding-invitation-builds`.
+   - Ini bukan variabel aplikasi dan tidak perlu disimpan di repo.
+5. Pada bagian **Variable name / Variable value** di layar yang sama (build variables):
+   - Tambahkan `NODE_VERSION` dengan nilai `22` agar build memakai Node 22 seperti lokal.
+   - Jangan masukkan 8 kredensial aplikasi di sini karena bagian ini hanya untuk proses build, bukan runtime.
+6. Klik **Deploy**. Tunggu build dan deploy selesai. Worker akan tersedia di `https://wedding-invitation.<subdomain>.workers.dev`.
+7. Buka **Worker > Settings > Variables and Secrets**, lalu tambahkan 8 variabel runtime dari tabel di atas. Pilih tipe **Secret** untuk `TURSO_AUTH_TOKEN`, `IMAGEKIT_PRIVATE_KEY`, `ADMIN_PASSWORD`, `SESSION_SECRET`, dan sebaiknya `TURSO_DATABASE_URL` serta `ADMIN_EMAIL`. Simpan, lalu deploy ulang (push commit baru atau retry deployment) agar variabel diterapkan.
+8. (Opsional) Tambahkan domain kustom di **Settings > Domains & Routes**, misalnya `undangan.domainanda.com`. Jika zona domain ada di Cloudflare, DNS dan HTTPS diatur otomatis.
 
-### Environment Preview
+### Preview builds
 
-Jangan memberi kredensial Turso, ImageKit, atau admin produksi ke environment **Preview**. Preview deployment memakai database live yang sama, sehingga perubahan dari preview bisa masuk ke data asli (ucapan, seed, upload). Biarkan Preview tanpa variabel (halaman undangan akan memakai data fallback statis) atau sediakan database Turso dan ImageKit terpisah untuk preview.
+Matikan preview builds atau jangan beri kredensial produksi ke preview. Preview memakai database Turso live yang sama, sehingga perubahan dari preview bisa masuk ke data asli (ucapan, seed, upload). Jika ingin preview aktif, sediakan database Turso dan ImageKit terpisah untuk preview.
 
 ### Alur rilis berikutnya
 
 1. Ubah kode atau konten di lokal.
 2. Jalankan `npx astro check` dan `npm run build` sampai bersih.
 3. `git add`, `git commit`, lalu `git push origin main`.
-4. Cloudflare Pages otomatis build dan deploy. Pantau log build di dashboard.
+4. Workers Builds otomatis build dan deploy. Pantau log di dashboard Worker > Deployments.
 
 ## 3. Alternatif: deploy lewat CLI Wrangler
-
-Gunakan jika tidak ingin menghubungkan GitHub ke dashboard Cloudflare.
 
 ```powershell
 npx wrangler login
 npm run build
-npx wrangler pages project create wedding-invitation --production-branch main
-npx wrangler pages secret put TURSO_DATABASE_URL --project-name wedding-invitation
-# ulangi untuk 7 variabel lainnya
-npx wrangler pages deploy dist --project-name wedding-invitation --branch main
+npx wrangler deploy
 ```
 
-Untuk otomatisasi lewat GitHub Actions, buat workflow yang menjalankan `npm ci`, `npm run build`, lalu `cloudflare/wrangler-action` dengan `pages deploy dist`. Workflow ini membutuhkan repository secrets `CLOUDFLARE_API_TOKEN` dan `CLOUDFLARE_ACCOUNT_ID`. Hubungkan GitHub langsung ke Cloudflare Pages lebih sederhana karena tidak perlu menyimpan token Cloudflare di GitHub.
+Untuk variabel runtime lewat CLI:
+
+```powershell
+npx wrangler secret put TURSO_DATABASE_URL
+npx wrangler secret put TURSO_AUTH_TOKEN
+npx wrangler secret put IMAGEKIT_PUBLIC_KEY
+npx wrangler secret put IMAGEKIT_PRIVATE_KEY
+npx wrangler secret put IMAGEKIT_URL_ENDPOINT
+npx wrangler secret put ADMIN_EMAIL
+npx wrangler secret put ADMIN_PASSWORD
+npx wrangler secret put SESSION_SECRET
+```
+
+`wrangler.toml` sudah memakai `keep_vars = true`, sehingga variabel yang diatur lewat dashboard tidak terhapus saat deploy CLI.
 
 ## 4. Verifikasi setelah deploy
 
@@ -108,20 +133,21 @@ Untuk otomatisasi lewat GitHub Actions, buat workflow yang menjalankan `npm ci`,
    - panel ucapan bisa digulir dan dock ikon bekerja,
    - tidak ada error di console browser.
 2. Buka `/admin/login`, login dengan kredensial produksi, lalu cek halaman dashboard, galeri, love story, tamu, ucapan, dan pengaturan. Hindari menyimpan data uji ke database live.
-3. Cek health API tanpa menulis data, misalnya `POST /api/rsvp` dengan body bukan JSON harus mengembalikan `415`.
+3. Cek health API tanpa menulis data, misalnya `POST /api/rsvp` dengan body bukan JSON dan tanpa header Origin harus ditolak (415 atau 403), bukan tersimpan.
 4. Cek aset statis (foto, audio BGM, ornamen) mengembalikan status 200 dan di-cache CDN.
-5. Jika perlu log runtime: `npx wrangler pages deployment tail --project-name wedding-invitation`.
+5. Untuk log runtime: `npx wrangler tail` atau menu **Logs** di dashboard Worker.
 
 ## 5. Rollback dan pemeliharaan
 
-- **Rollback kode:** dashboard Cloudflare Pages, menu **Deployments**, pilih deployment stabil sebelumnya, lalu **Rollback**. Rollback tidak mengubah database maupun file ImageKit.
+- **Rollback kode:** dashboard Worker > **Deployments**, pilih deployment stabil sebelumnya, lalu **Rollback**. Rollback tidak mengubah database maupun file ImageKit.
 - **Backup database sebelum perubahan skema:** `turso db dump <nama-db> > backup.sql`.
 - **Migrasi skema bersifat maju:** tambahkan kolom atau tabel baru, hindari menghapus kolom secara langsung. Simpan file migrasi baru di `drizzle/` dan commit.
-- **Rotasi kredensial:** ubah nilai di **Variables and Secrets**, lalu deploy ulang (perubahan environment variable baru berlaku setelah deployment baru).
+- **Rotasi kredensial:** ubah nilai di **Variables and Secrets**, lalu deploy ulang.
+- **Catatan runtime:** React 19 dideploy memakai `react-dom/server.edge` (alias di `astro.config.mjs`) karena build browser-nya membutuhkan `MessageChannel` yang tidak tersedia di Workers. Jangan hapus alias tersebut.
 
 ## 6. Hardening yang disarankan setelah live
 
-- Aktifkan Cloudflare WAF Rate Limiting untuk `POST /api/rsvp` (misalnya 10 request per menit per IP) dan `POST /api/admin/login` (misalnya 5 request per menit per IP). API saat ini hanya mengandalkan honeypot dan dedupe payload, belum ada rate limit per IP.
+- Aktifkan Cloudflare WAF Rate Limiting untuk `POST /api/rsvp` (misalnya 10 request per menit per IP) dan `POST /api/admin/login` (misalnya 5 request per menit per IP). API saat ini hanya mengandalkan honeypot, dedupe payload, dan pemeriksaan origin, belum ada rate limit per IP.
 - Pertimbangkan Cloudflare Turnstile di form RSVP jika mulai ada spam.
-- Tambahkan file `public/_headers` untuk security header ( `X-Content-Type-Options`, `Referrer-Policy`, `X-Frame-Options` atau `frame-ancestors`, `Permissions-Policy` ) bila diinginkan.
+- Tambahkan security header ( `X-Content-Type-Options`, `Referrer-Policy`, `Permissions-Policy` ) lewat konfigurasi `_headers` bila diperlukan.
 - Jangan pernah commit `.env` atau `.dev.vars`, dan jangan menempelkan isi kredensial ke issue, chat, atau log.
