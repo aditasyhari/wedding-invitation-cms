@@ -32,7 +32,7 @@ const KARANGANYAR_MAPS = `https://www.google.com/maps/search/?api=1&query=${enco
 
 export const DEFAULT_SETTINGS: InvitationSettings = {
   id: 1,
-  brideName: 'Lailatus Salomi Cahyaningrum',
+  brideName: 'Lailatus Salami Cahyaningrum',
   brideParents: 'Bapak Sahnawi dan Ibu Solekhah',
   groomName: 'Ade Restu Setiawan',
   groomParents: 'Bapak Mustakim dan Ibu Kasiyaton',
