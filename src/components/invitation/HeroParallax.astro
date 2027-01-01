@@ -319,6 +319,9 @@ const monogram = `${initials(brideName).charAt(0)} & ${initials(groomName).charA
     font-size: 0.85em;
     color: var(--gold-ink);
     line-height: 0.9;
+    /* Script glyphs sit high in their line box, so nudge the ampersand down
+       to leave equal breathing room between both names. */
+    margin-top: 0.32em;
   }
 
   .hero-rule {
