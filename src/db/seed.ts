@@ -2,9 +2,7 @@ import { getDb, type Database } from './client';
 import {
   galleries,
   invitationSettings,
-  invitedGuests,
   loveStory,
-  rsvpMessages,
   type GalleryPhoto,
   type InvitationSettings,
   type LoveStoryChapter,
@@ -119,46 +117,13 @@ export const DEFAULT_GALLERIES: GalleryPhoto[] = Array.from({ length: 17 }, (_, 
   };
 });
 
-export const DEFAULT_WISHES: RsvpMessage[] = [
-  {
-    id: 1,
-    guestName: 'Dimas Prasetyo',
-    attendance: 'hadir',
-    guestCount: 2,
-    message:
-      'Selamat menempuh hidup baru, Ade dan Lailatus. Semoga menjadi keluarga yang sakinah, mawaddah, warahmah.',
-    createdAt: '2026-11-20T09:12:00.000Z',
-  },
-  {
-    id: 2,
-    guestName: 'Ayu Larasati',
-    attendance: 'hadir',
-    guestCount: 1,
-    message: 'Turut berbahagia untuk kalian berdua. Sampai bertemu di hari bahagia kalian, ya.',
-    createdAt: '2026-11-21T13:40:00.000Z',
-  },
-  {
-    id: 3,
-    guestName: 'Bima Saputra',
-    attendance: 'ragu',
-    guestCount: 1,
-    message: 'Semoga lancar sampai hari H. Saya usahakan datang bersama keluarga.',
-    createdAt: '2026-11-23T07:05:00.000Z',
-  },
-  {
-    id: 4,
-    guestName: 'Ratna Kusuma',
-    attendance: 'tidak_hadir',
-    guestCount: 0,
-    message:
-      'Mohon maaf belum bisa hadir karena masih di luar kota. Doa terbaik selalu menyertai kalian.',
-    createdAt: '2026-11-25T18:30:00.000Z',
-  },
-];
-
 /**
  * Idempotent seed. It only writes when the settings row is missing, so a CMS
  * that has been emptied on purpose is never silently repopulated.
+ *
+ * Guest wishes and the guest list are intentionally NOT seeded: the RSVP feed
+ * and guest list must start empty so only real submissions from invited guests
+ * appear on the live site.
  */
 export async function ensureSeeded(db: Database = getDb()): Promise<void> {
   const existing = await db
@@ -172,20 +137,6 @@ export async function ensureSeeded(db: Database = getDb()): Promise<void> {
 
   await db.insert(loveStory).values(DEFAULT_LOVE_STORY).onConflictDoNothing();
   await db.insert(galleries).values(DEFAULT_GALLERIES).onConflictDoNothing();
-  await db.insert(rsvpMessages).values(DEFAULT_WISHES).onConflictDoNothing();
-
-  // Seed one example guest so the Guest Manager is not empty on first open.
-  await db
-    .insert(invitedGuests)
-    .values({
-      name: 'Dimas Prasetyo',
-      slug: 'dimas-prasetyo',
-      category: 'Teman',
-      phone: '081234567890',
-      isSent: false,
-      createdAt: SEEDED_AT,
-    })
-    .onConflictDoNothing();
 }
 
 export function fallbackSettings(): InvitationSettings {
@@ -201,5 +152,7 @@ export function fallbackGalleries(): GalleryPhoto[] {
 }
 
 export function fallbackWishes(): RsvpMessage[] {
-  return DEFAULT_WISHES.map((wish) => ({ ...wish }));
+  // Never show invented wishes: when the database is unavailable the feed
+  // simply renders its empty state until real wishes can be loaded.
+  return [];
 }
